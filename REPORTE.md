@@ -160,3 +160,12 @@ El incremento queda preparado localmente, pero no se declara cerrada la fase has
 Se retiró de la migración la inserción de los tres libros ficticios y el autor demo antes de aplicar SQL en Supabase. La migración queda limitada a añadir `Hentai (18+)`; verificado con búsqueda estática de `INSERT INTO libros`, `DEMO-HENTAI` y `NO VERIFICADO` en el archivo.
 
 Para las fichas que pudieron haberse insertado antes de esa corrección, `db/migrations/004_inactivar_fichas_demo.sql` las marca inactivas por sus tres IDs exactos. La consulta del catálogo excluye `activo = false`; no se borran físicamente filas ni historial.
+
+## Fase 5 — nombre de la web
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Marca visible y accesible | `public/index.html`: encabezado, aria-label, descripción, pie y título inicial usan «La Gran Biblioteca de Alejandría» | PASS |
+| Títulos de navegación | `public/js/app.js`: las cuatro vistas actualizan `document.title` con el nombre nuevo | PASS |
+| Alcance | No se modificaron navegación, autenticación, catálogo ni favicon | PASS |
+| Validación de sintaxis/diff | `node --check public/js/app.js`, búsqueda de `Biblioteca Digital` en `public/` y `git diff --check` | PASS |

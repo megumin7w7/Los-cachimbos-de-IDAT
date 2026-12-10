@@ -15,22 +15,22 @@ import { mostrarAviso, mostrarError } from './ui.js';
 const VISTAS = {
   catalogo: {
     seccion: 'vista-catalogo',
-    titulo: 'Catálogo — Biblioteca Digital',
+    titulo: 'Catálogo — La Gran Biblioteca de Alejandría',
     encabezado: 'titulo-catalogo',
   },
   acceso: {
     seccion: 'vista-acceso',
-    titulo: 'Crear cuenta — Biblioteca Digital',
+    titulo: 'Crear cuenta — La Gran Biblioteca de Alejandría',
     encabezado: 'titulo-acceso',
   },
   cuenta: {
     seccion: 'vista-cuenta',
-    titulo: 'Mis reservas y préstamos — Biblioteca Digital',
+    titulo: 'Mis reservas y préstamos — La Gran Biblioteca de Alejandría',
     encabezado: 'titulo-cuenta',
   },
   admin: {
     seccion: 'vista-admin',
-    titulo: 'Administración — Biblioteca Digital',
+    titulo: 'Administración — La Gran Biblioteca de Alejandría',
     encabezado: 'titulo-admin',
   },
 };
