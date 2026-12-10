@@ -151,10 +151,12 @@ Este incremento no cierra el despliegue: el usuario eligió no añadir barrera d
 | Sintaxis JavaScript | `node --check db/aplicar.js`, `node --check db/seed/generar_seed.mjs` y `node --check public/js/catalogo.js` | PASS |
 | Formato del diff | `git diff --check` | PASS |
 | Suite Jest | `npm test -- --runInBand` no pudo iniciar: `ECONNREFUSED 127.0.0.1:55432`; el intento aislado falló al parsear JSON de configuración antes de ejecutar pruebas | BLOQUEADO (entorno local) |
-| Supabase / Vercel | No se conectó ni modificó la base remota; ejecutar manualmente `003_categoria_hentai_demo.sql` en SQL Editor y desplegar el commit para publicar el cambio | PENDIENTE |
+| Supabase / Vercel | No se conectó ni modificó la base remota; ejecutar manualmente 003 para la categoría y 004 para ocultar registros demo existentes, y desplegar el commit | PENDIENTE |
 
 El incremento queda preparado localmente, pero no se declara cerrada la fase hasta aplicar la migración y completar las verificaciones pendientes.
 
 ### Corrección posterior
 
 Se retiró de la migración la inserción de los tres libros ficticios y el autor demo antes de aplicar SQL en Supabase. La migración queda limitada a añadir `Hentai (18+)`; verificado con búsqueda estática de `INSERT INTO libros`, `DEMO-HENTAI` y `NO VERIFICADO` en el archivo.
+
+Para las fichas que pudieron haberse insertado antes de esa corrección, `db/migrations/004_inactivar_fichas_demo.sql` las marca inactivas por sus tres IDs exactos. La consulta del catálogo excluye `activo = false`; no se borran físicamente filas ni historial.

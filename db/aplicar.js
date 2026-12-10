@@ -30,6 +30,12 @@ async function aplicar() {
     'migrations',
     '003_categoria_hentai_demo.sql'
   );
+  const demoBooksMigrationPath = path.join(
+    process.cwd(),
+    'db',
+    'migrations',
+    '004_inactivar_fichas_demo.sql'
+  );
   const seedPath = path.join(process.cwd(), 'db', 'seed', '001_datos_ejemplo.sql');
 
   if (!fs.existsSync(migrationPath)) {
@@ -84,6 +90,13 @@ async function aplicar() {
       console.log('Aplicando migración 003_categoria_hentai_demo.sql...');
       await pool.query(hentaiSql);
       console.log('✅ Categoría Hentai (18+) aplicada correctamente.');
+    }
+
+    if (fs.existsSync(demoBooksMigrationPath)) {
+      const demoBooksSql = fs.readFileSync(demoBooksMigrationPath, 'utf8');
+      console.log('Aplicando migración 004_inactivar_fichas_demo.sql...');
+      await pool.query(demoBooksSql);
+      console.log('✅ Fichas demo anteriores ocultadas correctamente.');
     }
 
     if (fs.existsSync(seedPath)) {
