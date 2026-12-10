@@ -187,11 +187,20 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Archivo y diff | PNG existente; el glifo anterior ya no aparece; `git diff --check` | PASS |
 | Portadas en `public/img/hentai` | No se conectaron al catálogo; pendiente confirmar autorización de uso y que el contenido represente exclusivamente adultos | PENDIENTE |
 
-## Fase 5 — música de fondo (parcial)
+## Fase 5 — música de YouTube (reemplazada por audio local)
 
 | Chequeo | Evidencia | Resultado |
 | --- | --- | --- |
-| Reproductor | `public/index.html` incrusta el video de YouTube indicado, intenta autoplay, y permite controles y repetición | PASS (revisión estática) |
-| Navegador | Se informa que el autoplay con sonido puede requerir interacción; el reproductor queda visible y puede contraerse | PASS |
-| Política de seguridad | `src/app.js` permite `www.youtube-nocookie.com` en `frame-src`; `node --check src/app.js` | PASS |
-| Despliegue | Pendiente desplegar y probar en el navegador; YouTube o la política de autoplay pueden impedir el sonido automático | PENDIENTE |
+| Reproductor | El iframe de YouTube fue sustituido por un archivo MP3 local en el apartado siguiente | SUPERSEDIDO |
+| Autoplay | YouTube podía bloquear el audio; la versión actual reintenta tras una interacción | SUPERSEDIDO |
+| Política de seguridad | Se retiró el origen de YouTube de `frame-src`; se conserva el origen de Google Sign-In | PASS |
+| Despliegue | La implementación anterior ya no es la activa; validar el MP3 local tras el despliegue | SUPERSEDIDO |
+
+## Fase 5 — música local en segundo plano (parcial)
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Archivo | MP3 en `public/audio/`; el usuario confirmó que tiene derechos para publicarlo | PASS |
+| Interfaz | `<audio>` oculto, en bucle y sin controles visibles | PASS (revisión estática) |
+| Reproducción | Intenta reproducir al cargar y reintenta ante la primera interacción tras el rechazo esperado `NotAllowedError` | PASS (revisión estática) |
+| Despliegue | Pendiente desplegar y probar; el navegador puede exigir una interacción antes de permitir sonido | PENDIENTE |
