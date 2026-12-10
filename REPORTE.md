@@ -137,3 +137,21 @@
 
 - **Fase 7 (cierre):** crear/confirmar Supabase y Vercel, cargar variables, desplegar, ejecutar el smoke contra la URL pública y medir el arranque en frío.
 - **Fase 8:** informe final, guía de capturas, empaquetado y auditoría independiente.
+
+## Incremento local — Fases 1 + 5
+
+Este incremento no cierra el despliegue: el usuario eligió no añadir barrera de edad y no se modificó ninguna base remota. Las tres fichas son ficticias, llevan `[NO VERIFICADO]` y usan identificadores `DEMO-*` que no son ISBN ni inventario real.
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Migración aditiva | `db/migrations/003_categoria_hentai_demo.sql` agrega categoría, autoría demo y tres fichas; usa `ON CONFLICT` para poder repetirse sin duplicarlas | PASS (revisión estática) |
+| Instalación inicial | `db/aplicar.js` ejecuta la migración 003 antes del seed | PASS (inspección de flujo) |
+| Compatibilidad del seed de pruebas | La comprobación de PowerShell confirmó que el seed de integración conserva 8 categorías y 30 libros; la migración no se incluye en el seed de pruebas | PASS |
+| Favicon | PowerShell pudo parsear `public/favicon.svg` como XML y confirmar el enlace desde `public/index.html` | PASS |
+| Identificadores ficticios | Se verificó que los 3 IDs y la marca `[NO VERIFICADO]` existen en la migración y que la interfaz distingue IDs internos de ISBN | PASS |
+| Sintaxis JavaScript | `node --check db/aplicar.js`, `node --check db/seed/generar_seed.mjs` y `node --check public/js/catalogo.js` | PASS |
+| Formato del diff | `git diff --check` | PASS |
+| Suite Jest | `npm test -- --runInBand` no pudo iniciar: `ECONNREFUSED 127.0.0.1:55432`; el intento aislado falló al parsear JSON de configuración antes de ejecutar pruebas | BLOQUEADO (entorno local) |
+| Supabase / Vercel | No se conectó ni modificó la base remota; ejecutar manualmente `003_categoria_hentai_demo.sql` en SQL Editor y desplegar el commit para publicar el cambio | PENDIENTE |
+
+El incremento queda preparado localmente, pero no se declara cerrada la fase hasta aplicar la migración y completar las verificaciones pendientes.

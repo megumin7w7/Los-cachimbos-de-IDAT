@@ -9,6 +9,7 @@
       name="description"
       content="Biblioteca Digital: busca libros, consulta su disponibilidad y gestiona tus reservas y préstamos."
     />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1" />
     <title>Catálogo — Biblioteca Digital</title>
     <link rel="stylesheet" href="/css/estilo.css?v=d64e63e" />
   </head>
@@ -468,7 +469,7 @@
             <dd id="detalle-editorial">—</dd>
           </div>
           <div class="detalle__fila">
-            <dt>ISBN</dt>
+            <dt>ISBN o identificador interno</dt>
             <dd id="detalle-isbn">—</dd>
           </div>
         </dl>
@@ -525,8 +526,18 @@
 
         <div class="formulario formulario--rejilla">
           <div class="campo">
-            <label for="libro-isbn">ISBN</label>
-            <input id="libro-isbn" name="isbn" type="text" maxlength="50" required />
+            <label for="libro-isbn">ISBN o identificador interno</label>
+            <input
+              id="libro-isbn"
+              name="isbn"
+              type="text"
+              maxlength="50"
+              aria-describedby="libro-isbn-ayuda"
+              required
+            />
+            <p id="libro-isbn-ayuda" class="ayuda">
+              Las fichas de demostración usan identificadores DEMO, no ISBN.
+            </p>
           </div>
 
           <div class="campo campo--ancho">

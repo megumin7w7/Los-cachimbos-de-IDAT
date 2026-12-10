@@ -24,6 +24,12 @@ async function aplicar() {
     'migrations',
     '002_google_auth.sql'
   );
+  const hentaiMigrationPath = path.join(
+    process.cwd(),
+    'db',
+    'migrations',
+    '003_categoria_hentai_demo.sql'
+  );
   const seedPath = path.join(process.cwd(), 'db', 'seed', '001_datos_ejemplo.sql');
 
   if (!fs.existsSync(migrationPath)) {
@@ -71,6 +77,13 @@ async function aplicar() {
       console.log('Aplicando migración 002_google_auth.sql...');
       await pool.query(googleSql);
       console.log('✅ Migración de acceso con Google aplicada correctamente.');
+    }
+
+    if (fs.existsSync(hentaiMigrationPath)) {
+      const hentaiSql = fs.readFileSync(hentaiMigrationPath, 'utf8');
+      console.log('Aplicando migración 003_categoria_hentai_demo.sql...');
+      await pool.query(hentaiSql);
+      console.log('✅ Categoría y fichas de demostración aplicadas correctamente.');
     }
 
     if (fs.existsSync(seedPath)) {

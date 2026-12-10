@@ -72,6 +72,8 @@ El script avisa de que la base no es local y pide confirmación. Escribe `si` pa
 
 El seed crea las cuentas de ejemplo documentadas en `README.md` y datos de catálogo, reservas y préstamos.
 
+Si la base ya está creada, no vuelvas a ejecutar `node db/aplicar.js`: en el **SQL Editor de Supabase**, abre y ejecuta únicamente `db/migrations/003_categoria_hentai_demo.sql`. Es una migración aditiva e idempotente para agregar `Hentai (18+)` y tres fichas ficticias. Los identificadores `DEMO-*` no son ISBN ni representan inventario real. No se implementa una barrera de edad.
+
 ### 2.4 Verificar RLS
 
 En **SQL Editor** de Supabase ejecuta:
