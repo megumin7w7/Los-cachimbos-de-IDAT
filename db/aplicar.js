@@ -83,7 +83,7 @@ async function aplicar() {
       const hentaiSql = fs.readFileSync(hentaiMigrationPath, 'utf8');
       console.log('Aplicando migración 003_categoria_hentai_demo.sql...');
       await pool.query(hentaiSql);
-      console.log('✅ Categoría y fichas de demostración aplicadas correctamente.');
+      console.log('✅ Categoría Hentai (18+) aplicada correctamente.');
     }
 
     if (fs.existsSync(seedPath)) {

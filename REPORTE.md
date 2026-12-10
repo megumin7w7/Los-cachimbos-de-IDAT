@@ -140,18 +140,21 @@
 
 ## Incremento local — Fases 1 + 5
 
-Este incremento no cierra el despliegue: el usuario eligió no añadir barrera de edad y no se modificó ninguna base remota. Las tres fichas son ficticias, llevan `[NO VERIFICADO]` y usan identificadores `DEMO-*` que no son ISBN ni inventario real.
+Este incremento no cierra el despliegue: el usuario eligió no añadir barrera de edad y no se modificó ninguna base remota. La migración actual solo agrega la categoría; no crea libros ni autores de demostración.
 
 | Chequeo | Evidencia | Resultado |
 | --- | --- | --- |
-| Migración aditiva | `db/migrations/003_categoria_hentai_demo.sql` agrega categoría, autoría demo y tres fichas; usa `ON CONFLICT` para poder repetirse sin duplicarlas | PASS (revisión estática) |
+| Migración aditiva | `db/migrations/003_categoria_hentai_demo.sql` agrega la categoría con `ON CONFLICT` y no inserta libros ni autores | PASS (revisión estática) |
 | Instalación inicial | `db/aplicar.js` ejecuta la migración 003 antes del seed | PASS (inspección de flujo) |
 | Compatibilidad del seed de pruebas | La comprobación de PowerShell confirmó que el seed de integración conserva 8 categorías y 30 libros; la migración no se incluye en el seed de pruebas | PASS |
 | Favicon | PowerShell pudo parsear `public/favicon.svg` como XML y confirmar el enlace desde `public/index.html` | PASS |
-| Identificadores ficticios | Se verificó que los 3 IDs y la marca `[NO VERIFICADO]` existen en la migración y que la interfaz distingue IDs internos de ISBN | PASS |
 | Sintaxis JavaScript | `node --check db/aplicar.js`, `node --check db/seed/generar_seed.mjs` y `node --check public/js/catalogo.js` | PASS |
 | Formato del diff | `git diff --check` | PASS |
 | Suite Jest | `npm test -- --runInBand` no pudo iniciar: `ECONNREFUSED 127.0.0.1:55432`; el intento aislado falló al parsear JSON de configuración antes de ejecutar pruebas | BLOQUEADO (entorno local) |
 | Supabase / Vercel | No se conectó ni modificó la base remota; ejecutar manualmente `003_categoria_hentai_demo.sql` en SQL Editor y desplegar el commit para publicar el cambio | PENDIENTE |
 
 El incremento queda preparado localmente, pero no se declara cerrada la fase hasta aplicar la migración y completar las verificaciones pendientes.
+
+### Corrección posterior
+
+Se retiró de la migración la inserción de los tres libros ficticios y el autor demo antes de aplicar SQL en Supabase. La migración queda limitada a añadir `Hentai (18+)`; verificado con búsqueda estática de `INSERT INTO libros`, `DEMO-HENTAI` y `NO VERIFICADO` en el archivo.
