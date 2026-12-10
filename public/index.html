@@ -12,7 +12,6 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Catálogo — La Gran Biblioteca de Alejandría</title>
     <link rel="stylesheet" href="/css/estilo.css?v=d64e63e" />
-    <link rel="stylesheet" href="/css/musica.css?v=1" />
   </head>
   <body>
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
@@ -432,18 +431,12 @@
       </div>
     </footer>
 
-    <details class="reproductor-musica" open>
-      <summary>Música de fondo</summary>
-      <p>Intentamos reproducirla al entrar. Si el navegador bloquea el audio, pulsa reproducir.</p>
-      <iframe
-        src="https://www.youtube-nocookie.com/embed/Tb89UjUe1JA?autoplay=1&amp;controls=1&amp;playsinline=1&amp;loop=1&amp;playlist=Tb89UjUe1JA"
-        title="Música de fondo de YouTube"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin"
-        loading="eager"
-        allowfullscreen
-      ></iframe>
-    </details>
+    <audio id="audio-fondo" autoplay loop preload="auto" aria-hidden="true" hidden>
+      <source
+        src="/audio/Toad%20Sinatra%20%20My%20Way%20No%20AI%20No%20practice%20SINGLE%20take.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
 
     <div id="avisos" class="avisos" role="status" aria-live="polite" aria-atomic="true"></div>
     <div
@@ -690,5 +683,6 @@
     </dialog>
 
     <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/musica.js"></script>
   </body>
 </html>
