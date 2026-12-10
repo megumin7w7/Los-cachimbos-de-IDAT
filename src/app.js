@@ -3,9 +3,6 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import passport from 'passport'; // <-- FALTABA
-import jwt from 'jsonwebtoken';   // <-- FALTABA
-
 import { requestId } from './middlewares/requestId.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
@@ -34,9 +31,6 @@ export function createApp() {
   app.use(cors({ origin: env.CORS_ORIGIN }));
   app.use(express.json({ limit: '5mb' }));
   app.use(requestId);
-  
-  // --- Inicializar Passport (NUEVO) ---
-  app.use(passport.initialize());
 
   // --- API ---
   app.use('/api/auth', authRoutes);
@@ -46,20 +40,6 @@ export function createApp() {
   app.use('/api/prestamos', prestamosRoutes);
   app.use('/api/reportes', reportesRoutes);
   app.use('/api', catalogosRoutes);
-
-  // --- Rutas de Google OAuth (MOVIDAS ADENTRO DE createApp) ---
-  app.get('/api/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
-  app.get('/api/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/api/auth/me' }),
-    (req, res) => {
-      const token = jwt.sign(
-        { id: req.user.id, email: req.user.email, rol: req.user.rol },
-        env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-      res.json({ token, usuario: req.user });
-    }
-  );
 
   // --- Frontend estático ---
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
