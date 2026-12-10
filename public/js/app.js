@@ -20,7 +20,7 @@ const VISTAS = {
   },
   acceso: {
     seccion: 'vista-acceso',
-    titulo: 'Acceso — Biblioteca Digital',
+    titulo: 'Crear cuenta — Biblioteca Digital',
     encabezado: 'titulo-acceso',
   },
   cuenta: {
@@ -47,6 +47,9 @@ function elementos() {
     errorLogin: document.getElementById('error-login'),
     formRegistro: document.getElementById('form-registro'),
     errorRegistro: document.getElementById('error-registro'),
+    errorGoogle: document.getElementById('error-google'),
+    avisoGoogle: document.getElementById('aviso-google'),
+    googleButton: document.getElementById('google-button-container'),
     registroPassword: document.getElementById('registro-password'),
     registroPassword2: document.getElementById('registro-password2'),
     botonLogin: document.getElementById('login-submit'),
@@ -73,7 +76,107 @@ function actualizarInterfazSesion() {
 
 function vistaDelHash() {
   const nombre = window.location.hash.replace(/^#/, '');
-  return Object.prototype.hasOwnProperty.call(VISTAS, nombre) ? nombre : 'catalogo';
+  return Object.prototype.hasOwnProperty.call(VISTAS, nombre)
+    ? nombre
+    : haySesion()
+      ? 'catalogo'
+      : 'acceso';
+}
+
+let googleSdkPromise;
+let googleInicializado = false;
+
+function cargarGoogleSdk() {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google);
+  if (googleSdkPromise) return googleSdkPromise;
+
+  googleSdkPromise = new Promise((resolve, reject) => {
+    let script = document.querySelector('script[data-google-identity]');
+    if (!script) {
+      script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.dataset.googleIdentity = 'true';
+      document.head.append(script);
+    }
+
+    script.addEventListener(
+      'load',
+      () => {
+        if (window.google?.accounts?.id) resolve(window.google);
+        else reject(new Error('Google no pudo cargar su servicio de acceso.'));
+      },
+      { once: true }
+    );
+    script.addEventListener(
+      'error',
+      () => reject(new Error('No se pudo cargar el servicio de acceso de Google.')),
+      { once: true }
+    );
+  });
+
+  return googleSdkPromise;
+}
+
+async function finalizarAccesoGoogle(credencial) {
+  const el = elementos();
+  limpiarErrorFormulario(el.errorGoogle);
+  try {
+    const respuesta = await api.iniciarSesionGoogle(credencial);
+    const datos = respuesta?.datos;
+    if (!datos?.token || !datos?.usuario) {
+      throw new Error('La respuesta del servidor no incluyó la sesión.');
+    }
+    guardarSesion(datos.usuario, datos.token);
+    actualizarInterfazSesion();
+    mostrarAviso(`Bienvenido, ${datos.usuario.nombre}.`);
+    window.location.hash = '#catalogo';
+  } catch (error) {
+    mostrarErrorFormulario(el.errorGoogle, error.message || 'No se pudo iniciar sesión con Google.');
+  }
+}
+
+async function inicializarAccesoGoogle() {
+  const el = elementos();
+  if (!el.googleButton || googleInicializado) return;
+  googleInicializado = true;
+
+  try {
+    const respuesta = await api.googleConfig();
+    const clientId = respuesta?.datos?.clientId;
+    if (!respuesta?.datos?.configurada || !clientId) {
+      el.avisoGoogle.textContent = 'El acceso con Google aún no está configurado.';
+      el.avisoGoogle.hidden = false;
+      return;
+    }
+
+    const google = await cargarGoogleSdk();
+    google.accounts.id.initialize({
+      client_id: clientId,
+      ux_mode: 'popup',
+      callback: ({ credential }) => {
+        if (!credential) {
+          mostrarErrorFormulario(el.errorGoogle, 'Google no devolvió una credencial válida.');
+          return;
+        }
+        finalizarAccesoGoogle(credential);
+      },
+    });
+    google.accounts.id.renderButton(el.googleButton, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: 'continue_with',
+      shape: 'rectangular',
+      width: 320,
+    });
+  } catch (error) {
+    mostrarErrorFormulario(
+      el.errorGoogle,
+      error.message || 'No se pudo preparar el acceso con Google.'
+    );
+  }
 }
 
 function mostrarVista(nombre, { enfocar = true } = {}) {
@@ -98,6 +201,7 @@ function mostrarVista(nombre, { enfocar = true } = {}) {
 
   document.title = VISTAS[nombre].titulo;
 
+  if (nombre === 'acceso') inicializarAccesoGoogle();
   if (nombre === 'cuenta') cargarCuenta();
   if (nombre === 'admin') cargarAdmin();
 

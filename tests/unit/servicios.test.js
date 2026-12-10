@@ -14,11 +14,16 @@ const mockUsuario = {
   listar: jest.fn(),
   obtenerPorId: jest.fn(),
   obtenerPorEmail: jest.fn(),
+  obtenerPorEmailGoogle: jest.fn(),
+  obtenerPorGoogleSub: jest.fn(),
   emailExiste: jest.fn(),
   crear: jest.fn(),
+  crearConGoogle: jest.fn(),
+  vincularGoogle: jest.fn(),
   actualizar: jest.fn(),
   eliminarLogico: jest.fn(),
 };
+const mockGoogleVerifyIdToken = jest.fn();
 const mockReporte = {
   totales: jest.fn(),
   vencidos: jest.fn(),
@@ -31,6 +36,11 @@ await jest.unstable_mockModule('../../src/repositories/libroRepository.js', () =
 }));
 await jest.unstable_mockModule('../../src/repositories/usuarioRepository.js', () => ({
   usuarioRepository: mockUsuario,
+}));
+await jest.unstable_mockModule('google-auth-library', () => ({
+  OAuth2Client: jest.fn().mockImplementation(() => ({
+    verifyIdToken: mockGoogleVerifyIdToken,
+  })),
 }));
 await jest.unstable_mockModule('../../src/repositories/reporteRepository.js', () => ({
   reporteRepository: mockReporte,
@@ -57,6 +67,7 @@ const USUARIO_ID = '22222222-2222-4222-8222-222222222222';
 
 beforeEach(() => {
   jest.clearAllMocks();
+  env.GOOGLE_CLIENT_ID = 'cliente-google-de-pruebas';
 });
 
 describe('libroService con repositorio simulado', () => {
@@ -287,6 +298,111 @@ describe('authService con repositorio simulado', () => {
       activo: true,
     });
     expect(jwt.verify(resultado.token, env.JWT_SECRET).id).toBe(USUARIO_ID);
+  });
+
+  test('Google rechaza credenciales inválidas o correos sin verificar', async () => {
+    mockGoogleVerifyIdToken.mockRejectedValue(new Error('invalid token'));
+    await expect(authService.iniciarSesionGoogle('credencial-invalida')).rejects.toMatchObject({
+      codigoEstado: 401,
+    });
+
+    mockGoogleVerifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-1',
+        email: 'ana@gmail.com',
+        email_verified: false,
+      }),
+    });
+    await expect(authService.iniciarSesionGoogle('credencial-no-verificada')).rejects.toMatchObject({
+      codigoEstado: 401,
+    });
+  });
+
+  test('Google crea una cuenta normal y devuelve una sesión sin revelar la clave aleatoria', async () => {
+    mockGoogleVerifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-1',
+        email: 'ANA@gmail.com',
+        email_verified: true,
+        name: 'Ana',
+      }),
+    });
+    mockUsuario.obtenerPorGoogleSub.mockResolvedValue(null);
+    mockUsuario.obtenerPorEmailGoogle.mockResolvedValue(null);
+    mockUsuario.crearConGoogle.mockImplementation(async (datos) => ({
+      id: USUARIO_ID,
+      ...datos,
+      activo: true,
+    }));
+
+    const resultado = await authService.iniciarSesionGoogle('credencial-valida');
+    expect(mockUsuario.crearConGoogle).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nombre: 'Ana',
+        email: 'ana@gmail.com',
+        google_sub: 'google-sub-1',
+        rol: 'usuario',
+      })
+    );
+    expect(resultado.usuario).not.toHaveProperty('password_hash');
+    expect(resultado.usuario.rol).toBe('usuario');
+    expect(jwt.verify(resultado.token, env.JWT_SECRET).id).toBe(USUARIO_ID);
+  });
+
+  test('Google vuelve a usar la cuenta vinculada y no permite cuentas inactivas', async () => {
+    mockGoogleVerifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-1',
+        email: 'ana@gmail.com',
+        email_verified: true,
+      }),
+    });
+    mockUsuario.obtenerPorGoogleSub.mockResolvedValue({
+      id: USUARIO_ID,
+      nombre: 'Ana',
+      email: 'ana@gmail.com',
+      google_sub: 'google-sub-1',
+      rol: 'usuario',
+      activo: false,
+    });
+
+    await expect(authService.iniciarSesionGoogle('credencial-valida')).rejects.toMatchObject({
+      codigoEstado: 401,
+      message: 'Usuario inactivo',
+    });
+    expect(mockUsuario.obtenerPorEmailGoogle).not.toHaveBeenCalled();
+  });
+
+  test('Google vincula un correo Gmail existente sin cambiar su rol', async () => {
+    mockGoogleVerifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-1',
+        email: 'ana@gmail.com',
+        email_verified: true,
+        name: 'Ana',
+      }),
+    });
+    mockUsuario.obtenerPorGoogleSub.mockResolvedValue(null);
+    mockUsuario.obtenerPorEmailGoogle.mockResolvedValue({
+      id: USUARIO_ID,
+      nombre: 'Ana',
+      email: 'ana@gmail.com',
+      google_sub: null,
+      rol: 'admin',
+      activo: true,
+    });
+    mockUsuario.vincularGoogle.mockResolvedValue({
+      id: USUARIO_ID,
+      nombre: 'Ana',
+      email: 'ana@gmail.com',
+      google_sub: 'google-sub-1',
+      rol: 'admin',
+      activo: true,
+    });
+
+    const resultado = await authService.iniciarSesionGoogle('credencial-valida');
+    expect(mockUsuario.vincularGoogle).toHaveBeenCalledWith(USUARIO_ID, 'google-sub-1');
+    expect(resultado.usuario.rol).toBe('admin');
   });
 
   test('obtenerUsuario devuelve 404 cuando no existe', async () => {

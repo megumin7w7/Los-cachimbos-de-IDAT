@@ -124,6 +124,7 @@ vercel env add DATABASE_URL production
 vercel env add JWT_SECRET production
 vercel env add NODE_ENV production
 vercel env add CORS_ORIGIN production
+vercel env add GOOGLE_CLIENT_ID production
 vercel env add IMPORTACION_EN_WORKER production
 ```
 
@@ -135,6 +136,7 @@ La CLI pide el valor de forma interactiva: no lo escribas en el historial de la 
 | `JWT_SECRET` | Cadena aleatoria larga | Genera una nueva; nunca reutilices la de pruebas |
 | `NODE_ENV` | `production` | Vercel también la define, pero el proyecto la exige |
 | `CORS_ORIGIN` | `https://<tu-proyecto>.vercel.app` | Sin barra final; añade el dominio propio si lo hay |
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth de tipo Web | Solo para habilitar el acceso de Google; no es una contraseña |
 | `IMPORTACION_EN_WORKER` | `false` | Plan B serverless: procesa el CSV en el hilo principal |
 | `PORT` | No hace falta | `src/config/env.js` usa 3000 por defecto |
 
@@ -145,6 +147,27 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 Copia la salida directamente al panel de Vercel. No la guardes en el repositorio.
+
+### 3.2.1 Acceso con Google
+
+1. En [Google Auth Platform](https://console.developers.google.com/auth/clients), crea un cliente OAuth de tipo **Web application**.
+2. En **Authorized JavaScript origins**, agrega el origen exacto de producción, por ejemplo `https://los-cachimbos-de-idat.vercel.app`. Agrega también los orígenes que realmente usarás para Preview o desarrollo. Esta integración usa una ventana emergente, así que no requiere una URL de redirección.
+3. Configura la pantalla de consentimiento y publica la aplicación o agrega las cuentas de prueba necesarias mientras esté en modo de pruebas.
+4. Ejecuta el contenido de `db/migrations/002_google_auth.sql` en el SQL Editor del proyecto Supabase. En una base nueva, `node db/aplicar.js` ejecuta también esta migración.
+5. En Vercel, agrega `GOOGLE_CLIENT_ID` a **Production** (y a **Preview** si se usa), con el ID del cliente Web. No agregues el secreto de cliente: el backend valida el ID token con la biblioteca oficial de Google.
+6. Despliega de nuevo. La página de inicio mostrará primero el registro; el catálogo continuará accesible desde la navegación. La configuración faltante se indica en la pantalla de acceso.
+
+La migración es aditiva. Para verificarla en Supabase:
+
+```sql
+select column_name
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'usuarios'
+  and column_name = 'google_sub';
+```
+
+La autenticación acepta solo correos verificados por Google. Las cuentas Gmail o Google Workspace existentes pueden vincularse; para un correo no autoritativo que ya tenga cuenta, el usuario debe iniciar sesión con su contraseña. Consulta la guía oficial de [verificación de ID tokens](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) y de [configuración del cliente](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 
 ### 3.3 Vista previa
 

@@ -162,6 +162,11 @@ function consultaConParametros(ruta, parametros = {}) {
 }
 
 export const api = {
+  googleConfig: () => peticion('/auth/google/config'),
+
+  iniciarSesionGoogle: (credential) =>
+    peticion('/auth/google', { metodo: 'POST', cuerpo: { credential } }),
+
   login: (email, password) =>
     peticion('/auth/login', { metodo: 'POST', cuerpo: { email, password } }),
 

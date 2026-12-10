@@ -18,6 +18,12 @@ const esLocal = DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127
 
 async function aplicar() {
   const migrationPath = path.join(process.cwd(), 'db', 'migrations', '001_esquema.sql');
+  const googleMigrationPath = path.join(
+    process.cwd(),
+    'db',
+    'migrations',
+    '002_google_auth.sql'
+  );
   const seedPath = path.join(process.cwd(), 'db', 'seed', '001_datos_ejemplo.sql');
 
   if (!fs.existsSync(migrationPath)) {
@@ -59,6 +65,13 @@ async function aplicar() {
     console.log('Aplicando migración 001_esquema.sql...');
     await pool.query(sql);
     console.log('✅ Migración aplicada correctamente.');
+
+    if (fs.existsSync(googleMigrationPath)) {
+      const googleSql = fs.readFileSync(googleMigrationPath, 'utf8');
+      console.log('Aplicando migración 002_google_auth.sql...');
+      await pool.query(googleSql);
+      console.log('✅ Migración de acceso con Google aplicada correctamente.');
+    }
 
     if (fs.existsSync(seedPath)) {
       const seedSql = fs.readFileSync(seedPath, 'utf8');

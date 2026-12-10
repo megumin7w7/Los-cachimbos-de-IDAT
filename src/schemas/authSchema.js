@@ -16,6 +16,12 @@ export const authLoginSchema = z.object({
   }),
 });
 
+export const authGoogleSchema = z.object({
+  body: z.object({
+    credential: z.string().min(1, 'Credencial de Google es obligatoria').max(8192),
+  }),
+});
+
 export const reservaCrearSchema = z.object({
   body: z.object({
     libro_id: z.string().uuid('ID de libro inválido'),

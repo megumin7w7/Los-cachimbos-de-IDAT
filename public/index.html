@@ -52,7 +52,7 @@
 
     <main id="contenido" tabindex="-1">
       <!-- ==================== CATÁLOGO ==================== -->
-      <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo">
+      <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo" hidden>
         <div class="contenedor">
           <header class="seccion__cabecera">
             <p class="etiqueta">Biblioteca Digital</p>
@@ -113,51 +113,18 @@
       </section>
 
       <!-- ==================== ACCESO ==================== -->
-      <section id="vista-acceso" class="vista" aria-labelledby="titulo-acceso" hidden>
+      <section id="vista-acceso" class="vista" aria-labelledby="titulo-acceso">
         <div class="contenedor">
           <header class="seccion__cabecera">
             <p class="etiqueta">Tu cuenta</p>
-            <h1 id="titulo-acceso" tabindex="-1">Accede a tu biblioteca</h1>
+            <h1 id="titulo-acceso" tabindex="-1">Crea tu cuenta</h1>
             <p class="seccion__intro">
-              Inicia sesión para reservar libros y consultar tus préstamos. Si eres nuevo,
-              crea una cuenta en segundos.
+              Regístrate para reservar libros y consultar tus préstamos. También puedes
+              continuar con Google.
             </p>
           </header>
 
           <div class="acceso__rejilla">
-            <section class="panel" aria-labelledby="titulo-login">
-              <h2 id="titulo-login">Iniciar sesión</h2>
-              <form id="form-login" class="formulario">
-                <div class="campo">
-                  <label for="login-email">Correo electrónico</label>
-                  <input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    autocomplete="username"
-                    required
-                  />
-                </div>
-
-                <div class="campo">
-                  <label for="login-password">Contraseña</label>
-                  <input
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                  />
-                </div>
-
-                <p id="error-login" class="mensaje-error" role="alert" hidden></p>
-
-                <button id="login-submit" class="boton boton--primario boton--bloque" type="submit">
-                  Entrar
-                </button>
-              </form>
-            </section>
-
             <section class="panel" aria-labelledby="titulo-registro">
               <h2 id="titulo-registro">Crear cuenta</h2>
               <form id="form-registro" class="formulario">
@@ -219,6 +186,44 @@
                   type="submit"
                 >
                   Crear cuenta
+                </button>
+              </form>
+
+              <div class="acceso__separador"><span>O continúa con</span></div>
+              <div id="google-button-container" class="acceso__google"></div>
+              <p id="aviso-google" class="ayuda acceso__aviso-google" role="status" hidden></p>
+              <p id="error-google" class="mensaje-error" role="alert" hidden></p>
+            </section>
+
+            <section class="panel" aria-labelledby="titulo-login">
+              <h2 id="titulo-login">¿Ya tienes una cuenta?</h2>
+              <form id="form-login" class="formulario">
+                <div class="campo">
+                  <label for="login-email">Correo electrónico</label>
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="login-password">Contraseña</label>
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+
+                <p id="error-login" class="mensaje-error" role="alert" hidden></p>
+
+                <button id="login-submit" class="boton boton--primario boton--bloque" type="submit">
+                  Iniciar sesión
                 </button>
               </form>
             </section>

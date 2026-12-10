@@ -23,6 +23,10 @@ module.exports = async function globalSetup() {
       await cliente.query(sql);
       console.log('Esquema de pruebas creado desde db/migrations/001_esquema.sql');
     }
+
+    const rutaGoogle = path.join(process.cwd(), 'db', 'migrations', '002_google_auth.sql');
+    const sqlGoogle = fs.readFileSync(rutaGoogle, 'utf8');
+    await cliente.query(sqlGoogle);
   } finally {
     await cliente.end();
   }

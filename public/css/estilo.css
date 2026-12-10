@@ -811,9 +811,37 @@ input[type="checkbox"] {
 
 .acceso__rejilla {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.4rem;
-  max-width: 62rem;
+  max-width: 42rem;
+}
+
+.acceso__separador {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+.acceso__separador::before,
+.acceso__separador::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-borde);
+  content: "";
+}
+
+.acceso__google {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.acceso__aviso-google {
+  margin-top: 0.8rem;
+  text-align: center;
 }
 
 .formulario {

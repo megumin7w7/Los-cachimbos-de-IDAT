@@ -27,7 +27,20 @@ export function createApp() {
   });
 
   // --- Middlewares de seguridad y entorno ---
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
+          'style-src': ["'self'", 'https://accounts.google.com/gsi/style'],
+          'connect-src': ["'self'", 'https://accounts.google.com/gsi/'],
+          'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+        },
+      },
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    })
+  );
   app.use(cors({ origin: env.CORS_ORIGIN }));
   app.use(express.json({ limit: '5mb' }));
   app.use(requestId);
