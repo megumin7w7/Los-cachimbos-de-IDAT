@@ -1,0 +1,86 @@
+erDiagram
+  usuarios ||--o{ reservas : realiza
+  usuarios ||--o{ prestamos : solicita
+  libros ||--o{ reservas : tiene
+  libros ||--o{ prestamos : tiene
+  autores ||--o{ libros : escribe
+  categorias ||--o{ libros : clasifica
+  reservas ||--o| prestamos : origina
+  prestamos ||--o{ historial_eventos : registra
+
+  usuarios {
+    uuid id PK
+    string nombre
+    string email UK
+    string password_hash
+    enum rol "admin, usuario"
+    boolean activo
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  autores {
+    uuid id PK
+    string nombre UK
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  categorias {
+    uuid id PK
+    string nombre UK
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  libros {
+    uuid id PK
+    string isbn UK
+    string titulo
+    uuid autor_id FK
+    uuid categoria_id FK
+    integer anio_publicacion
+    string editorial
+    text descripcion
+    text portada_url
+    integer copias_totales
+    integer copias_disponibles
+    boolean activo
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  reservas {
+    uuid id PK
+    uuid usuario_id FK
+    uuid libro_id FK
+    enum estado "activa, cancelada, retirada, expirada"
+    timestamp fecha_reserva
+    timestamp fecha_expiracion
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  prestamos {
+    uuid id PK
+    uuid usuario_id FK
+    uuid libro_id FK
+    uuid reserva_id FK
+    timestamp fecha_prestamo
+    timestamp fecha_vencimiento
+    timestamp fecha_devolucion
+    enum estado "activo, devuelto"
+    timestamp creado_en
+    timestamp actualizado_en
+  }
+
+  historial_eventos {
+    uuid id PK
+    uuid usuario_id FK
+    uuid libro_id FK
+    uuid prestamo_id FK
+    uuid reserva_id FK
+    string accion
+    jsonb detalle
+    timestamp creado_en
+  }

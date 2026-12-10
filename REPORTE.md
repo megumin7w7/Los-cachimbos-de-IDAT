@@ -1,0 +1,139 @@
+# Reporte — Fases 4, 5, 6 y preparación de la Fase 7
+
+- **Fecha:** 2026-12-09
+- **Alcance Fase 4:** validadores síncronos, parser CSV, pool de `worker_threads`, `POST /api/libros/importar` con inserción por lotes, `GET /api/reportes/resumen` y `GET /api/reportes/vencidos` con `Promise.all` + `Promise.race`, benchmark del event loop y verificación de fallo de worker.
+- **Alcance Fase 5 (completado en este cierre):** panel de administración con resumen, CRUD de libros, CRUD de usuarios, importación CSV desde el navegador y control de acceso por rol. El catálogo, acceso, detalle, reservas y préstamos ya se entregaron en el commit `5cd3fbd`.
+- **Alcance Fase 6:** pruebas unitarias de middlewares, servicios con repositorios simulados, utilidades síncronas y pool; pruebas de integración de autenticación, CRUD, reglas de negocio, concurrencia, importación y reportes; cobertura mínima forzada con Jest.
+- **Alcance Fase 7 (preparación):** `vercel.json` moderno, entrada serverless, modo de importación para serverless, smoke de producción y guía de despliegue. **La publicación real sigue pendiente de las credenciales del usuario.**
+- **Base de datos usada:** clúster PostgreSQL local desechable en `127.0.0.1:55432/biblioteca_pruebas`, creado y sembrado para estas pruebas. Nunca se usó la base de Supabase.
+
+## Resultado
+
+**Todos los chequeos locales ejecutados: PASS.** Los chequeos en la nube (Supabase y Vercel) figuran como PENDIENTES en la sección de la Fase 7 y no se declaran cerrados.
+
+## Fase 4 — evidencia real
+
+| # | Chequeo | Evidencia | Resultado |
+| --- | --- | --- | --- |
+| 1 | Sintaxis del backend | `node --check` sobre todos los archivos de `src/`: `Sintaxis backend OK` | PASS |
+| 2 | Benchmark con y sin worker | `node tools/benchmark_hilos.js`: hilo principal 75.7 ms con retraso máximo de 66.1 ms; worker 85.5 ms con retraso máximo de 9.8 ms; **85.2 % menos bloqueo** | PASS |
+| 3 | Fallo de worker rechaza la promesa | `node tools/verificar_worker_fallo.mjs`: 2 intentos rechazados, 0 tareas colgadas, 0 workers en bucle y `GET /api/health` responde 200 tras los fallos | PASS |
+| 4 | Importación pequeña, duplicados y validación | `node tools/verificar_fase4.mjs`: 3 filas → 2 insertadas, 1 inválida; usuario normal recibe 403 | PASS |
+| 5 | Importación de 5 000 filas | Misma ejecución: 5 000 filas válidas, 50 lotes, 0 lotes fallidos, 631 ms; 5 002 libros con prefijo de prueba en la base | PASS |
+| 6 | Inserción por lotes con `Promise.allSettled` | `src/services/importacionService.js`: cada lote en transacción; los fallos se informan por lote sin abortar el resto | PASS |
+| 7 | Reporte de resumen | `GET /api/reportes/resumen`: 200 con totales, vencidos, más prestados y usuarios activos; 30 libros activos antes de importar y 5 032 después | PASS |
+| 8 | Reporte de vencidos | `GET /api/reportes/vencidos`: 200, 1 préstamo vencido en el seed | PASS |
+| 9 | Autorización de reportes e importación | Usuario normal: 403 en `/api/reportes/resumen` y en `POST /api/libros/importar` | PASS |
+| 10 | `Promise.all` + `Promise.race` | `src/services/reporteService.js`: cuatro consultas en paralelo y límite de 5 s con `Promise.race`; error 503 si se supera | PASS |
+| 11 | Salida reproducible | `docs/pruebas/verificacion_fase4.md` y `docs/pruebas/benchmark_hilos.md` con las salidas reales | PASS |
+
+## Fase 5 — panel de administración, evidencia real
+
+| # | Chequeo | Evidencia | Resultado |
+| --- | --- | --- | --- |
+| 12 | Carga del panel con datos reales | Navegador: 30 libros activos, 91 copias disponibles, 5 usuarios activos, 2 reservas, 3 préstamos y 1 vencido; estado «Información del panel actualizada.» | PASS |
+| 13 | CRUD de libros | Creado «Prueba UI Panel Admin» (ISBN 9788499999999), editado a «Prueba UI Panel Admin (editado)» con 1/2 copias y eliminado lógicamente; avisos «Libro creado/actualizado/eliminado» y 0 errores de consola | PASS |
+| 14 | CRUD de usuarios | Creado «QA Panel Admin» (`qa.panel@biblioteca.test`), editado a «QA Panel Editado» y desactivado; la tabla muestra «Inactiva» | PASS |
+| 15 | Importación CSV desde el navegador | `docs/ejemplos/importacion_ejemplo.csv`: 2 insertados, 1 error de validación (línea 5: ISBN, autor y categoría inválidos) y 1 duplicado; 0 lotes fallidos | PASS |
+| 16 | Guardia de rol en la interfaz | Usuario normal en `#admin`: redirección a `#catalogo`, enlace «Administración» oculto y alerta «No tienes permiso para abrir el panel de administración.» | PASS |
+| 17 | Accesibilidad del panel | Lighthouse: `accessibility: 1` (100), `best-practices: 1`, `seo: 1` | PASS |
+| 18 | Consola del navegador | 0 mensajes de error durante CRUD, importación y guardia de rol | PASS |
+| 19 | Capturas | `docs/evidencias/fase5/panel_admin.jpeg` y `panel_admin_lighthouse.html` (carpeta ignorada por Git); capturas previas del catálogo y la cuenta en la misma carpeta | PASS |
+| 20 | Núcleo del frontend ya entregado | Commit `5cd3fbd`: smoke 20/20, flujo real de reserva → retiro → devolución, teclado y Lighthouse 100/100/100 en catálogo, acceso y cuenta | PASS |
+
+## Fase 6 — pruebas, evidencia real
+
+| # | Chequeo | Evidencia | Resultado |
+| --- | --- | --- | --- |
+| 21 | Configuración de Jest para ESM | `jest.config.mjs`: `setupFiles`, `globalSetup`, `maxWorkers: 1`, cobertura de `src/**/*.js` y umbrales 80 % líneas / 70 % ramas | PASS |
+| 22 | Ejecución completa | `npm run test:cov`: **12 suites y 116 pruebas aprobadas**, 0 fallos, exit code 0 | PASS |
+| 23 | Cobertura de líneas | 805/844 = **95.37 %** (mínimo 80 %) | PASS |
+| 24 | Cobertura de ramas | 437/515 = **84.85 %** (mínimo 70 %) | PASS |
+| 25 | Unitarias de middlewares | `tests/unit/middlewares.test.js`: autenticación, roles, validación zod, `errorHandler`, 404, `requestId` y `asyncHandler` | PASS |
+| 26 | Servicios con repositorios simulados | `tests/unit/servicios.test.js`: 17 pruebas de `libroService`, `usuarioService`, `authService` y `reporteService` con `jest.unstable_mockModule` | PASS |
+| 27 | Utilidades síncronas | `validadores` 14 pruebas, `csv` 8 y `importadorCsv` 4 | PASS |
+| 28 | Pool de workers | `tests/unit/pool.test.js`: paralelismo, error de tarea, worker caído sin bucle, tiempo límite y cierre | PASS |
+| 29 | Integración de autenticación y CRUD | 52 pruebas en `tests/integration/`: registro/login/me, libros, usuarios, reservas, préstamos y reportes | PASS |
+| 30 | Reglas de negocio y concurrencia | Límite de 5 reservas y 3 préstamos; 10 reservas simultáneas sobre 3 copias → 3 éxitos y 7 conflictos | PASS |
+| 31 | Importación CSV por API | Válidas insertadas, inválidas informadas, duplicados detectados y 413 para cuerpo > 5 MB | PASS |
+| 32 | Seguridad básica | Inyección SQL en `q` devuelve 0; 401 sin token; 403 por rol; 413 por tamaño | PASS |
+| 33 | Aislamiento de la base de pruebas | `tests/setup/env.cjs` rechaza cualquier host que no sea local; seed reiniciado por suite; nunca se usó Supabase | PASS |
+| 34 | Documento de resultados | `docs/pruebas/RESULTADOS.md` con tabla requisito → prueba → resultado y números reales | PASS |
+
+## Criterios de aceptación del plan
+
+| Criterio | Evidencia | Estado |
+| --- | --- | --- |
+| El benchmark muestra menos bloqueo con worker | 85.2 % menos retraso máximo del event loop (66.1 ms → 9.8 ms) | PASS |
+| Si un worker falla, la promesa se rechaza y el servidor sigue vivo | Chequeo 3: rechazo, sin tareas colgadas, health 200 | PASS |
+| Se importan 5 000 filas | Chequeo 5: 5 000 insertadas en 50 lotes, 0 fallidos | PASS |
+| Panel con CRUD de libros y usuarios, CSV y resumen | Chequeos 12-15 | PASS |
+| Flujo completo con solo teclado | Verificado en el núcleo de Fase 5; los formularios nuevos usan `<dialog>`, etiquetas y foco inicial | PASS |
+| Lighthouse de accesibilidad ≥ 90 en tres páginas | 100/100/100 en catálogo, acceso y cuenta; 100 en el panel | PASS |
+| axe sin violaciones graves | Incluido en Lighthouse; sin fallos | PASS |
+| Capturas del antes y después del número de pasos | `docs/evidencias/fase5/01-catalogo.png` a `05-cuenta.png` y `panel_admin.jpeg` | PASS |
+| `npm run test:cov` pasa y cumple los umbrales | Chequeos 22-24: exit 0, 95.37 % líneas y 84.85 % ramas | PASS |
+
+## Fase 7 — preparación y verificación pública parcial
+
+| # | Chequeo | Evidencia | Resultado |
+| --- | --- | --- | --- |
+| 35 | `vercel.json` moderno y válido | `framework: null`; rewrite `/api/(.*)` → `/api`; sin `builds` ni variables `@...`; validado con `ConvertFrom-Json` | PASS |
+| 36 | Entrada serverless invocable | `api/index.js` exporta una función (`typeof = function`, invocable) con las variables de producción | PASS |
+| 37 | `PORT` opcional en Vercel | `src/config/env.js` ya no exige `PORT`; usa 3000 por defecto | PASS |
+| 38 | Importación en serverless | `IMPORTACION_EN_WORKER=false` procesa en el hilo principal; sin variable intenta el worker y usa el hilo principal como respaldo; `true` exige el worker | PASS |
+| 39 | Pruebas de las nuevas rutas | `tests/unit/importacionService.test.js`: 6 pruebas nuevas; `npm test` deja **13 suites, 122 pruebas, 0 fallos** | PASS |
+| 40 | Cobertura tras los cambios | `npm run test:cov`: **95.67 % líneas** (819/856) y **85.74 % ramas** (445/519), por encima de 80 %/70 % | PASS |
+| 41 | Smoke en modo hilo principal | Servidor local en `:3100` con `IMPORTACION_EN_WORKER=false`: **10/10 PASS**, `modoProcesamiento: hilo-principal`, limpieza correcta | PASS |
+| 42 | Smoke en modo worker | Servidor local en `:3101` sin la variable: **10/10 PASS**, `modoProcesamiento: worker`, `worker_threads` funciona en Node local | PASS |
+| 43 | Guía de despliegue | `docs/despliegue.md`: Supabase, RLS, variables, preview/producción, smoke, arranque en frío, secretos, rollback y problemas frecuentes | PASS |
+| 44 | Sin secretos en el repositorio | `git ls-files` sin `.env`; `git grep` sin cadenas `usuario:contraseña` ni tokens con formato de secreto | PASS |
+| 45 | Migración sin filtrar la URL | `db/aplicar.js` ya no imprime `DATABASE_URL`; muestra solo host y base de datos | PASS |
+| 46 | Disponibilidad y lecturas públicas de producción | Web y `/api/health`: HTTP 200; `GET /api/libros?pagina=1&limite=1`: 1 fila, total 30; `GET /api/categorias`: 8 filas; comprobado el 2026-12-09 | PASS parcial |
+| 47 | RLS en las tablas de Supabase | El usuario compartió el resultado de la consulta: las 7 tablas existen y las 7 tienen `rls_activo = true`; falta confirmar que Vercel usa este mismo proyecto | PASS (evidencia del usuario) |
+| 48 | Smoke transaccional y arranque en frío | No ejecutados; el smoke crea/modifica datos y requiere cuentas de prueba y autorización para el entorno elegido | PENDIENTE |
+
+## Archivos de la fase
+
+**Fase 4**
+- `src/utils/csv.js` — parser CSV síncrono.
+- `src/utils/validadores.js` — ISBN-13, fechas, UUID, URL y validación de libros.
+- `src/utils/importadorCsv.js` — normalización, duplicados, lotes y errores por línea.
+- `src/workers/pool.js` — cola FIFO, tiempo límite y recuperación perezosa sin bucles.
+- `src/workers/importarLibros.worker.js` — parseo y validación dentro del hilo.
+- `src/services/importacionService.js` — worker + inserción transaccional por lotes con `Promise.allSettled`.
+- `src/repositories/reporteRepository.js`, `src/services/reporteService.js` — consultas y `Promise.all` + `Promise.race`.
+- `src/controllers/importacionController.js`, `src/controllers/reporteController.js`, `src/routes/reportes.js` — API.
+- `tools/benchmark_hilos.js`, `tools/verificar_fase4.mjs`, `tools/verificar_worker_fallo.mjs` — evidencia reproducible.
+- `docs/pruebas/benchmark_hilos.md`, `docs/pruebas/verificacion_fase4.md`.
+
+**Fase 5 (panel)**
+- `public/index.html` — vista de administración, tabla de libros y usuarios, formularios y diálogos.
+- `public/js/admin.js` — resumen, CRUD, importación, guardias y eventos.
+- `public/js/api.js` — métodos de administración, cuerpo `text/csv` y tiempo máximo extendido.
+- `public/js/app.js` — ruta `#admin`, visibilidad del enlace y redirecciones por rol.
+- `public/css/estilo.css` — métricas, tablas, formularios en rejilla, avisos y adaptación móvil.
+- `docs/ejemplos/importacion_ejemplo.csv` — archivo de ejemplo real.
+
+**Fase 6**
+- `jest.config.mjs` — configuración ESM, cobertura y umbrales.
+- `tests/setup/env.cjs`, `tests/setup/globalSetup.cjs` — entorno local y esquema.
+- `tests/helpers/baseDatos.js`, `tests/helpers/api.js` — seed y Supertest.
+- `tests/unit/` — validadores, CSV, importador, middlewares, servicios y pool.
+- `tests/integration/` — auth, libros, usuarios, reservas, préstamos y reportes.
+- `docs/pruebas/RESULTADOS.md` — resultados y cobertura reales.
+
+**Fase 7 (preparación)**
+- `vercel.json` — configuración moderna: rewrite de `/api/*` y `public/` servido por la CDN.
+- `src/config/env.js` — `PORT` opcional para Vercel.
+- `src/services/importacionService.js` — worker opcional, hilo principal y respaldo serverless.
+- `tools/smoke_produccion.js` — health, login, reserva → retiro → devolución, CSV, modo de procesamiento y limpieza.
+- `tests/unit/importacionService.test.js` — 6 pruebas de los modos de importación.
+- `db/aplicar.js` — no imprime la cadena de conexión.
+- `.gitignore` — excluye `.vercel/`.
+- `docs/despliegue.md` — guía completa y lista de pendientes para cerrar la fase.
+
+## Pendientes
+
+- **Fase 7 (cierre):** crear/confirmar Supabase y Vercel, cargar variables, desplegar, ejecutar el smoke contra la URL pública y medir el arranque en frío.
+- **Fase 8:** informe final, guía de capturas, empaquetado y auditoría independiente.

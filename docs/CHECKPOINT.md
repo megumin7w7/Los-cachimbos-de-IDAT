@@ -1,0 +1,6 @@
+# Checkpoints
+
+- Fase 4 — Workers, importación CSV y reportes; verificado con benchmark (85.2 % menos bloqueo), fallo de worker, 5 000 filas importadas y reportes con 403; falló: nada tras corregir el bucle de recreación del pool.
+- Fase 5 — Frontend accesible y panel de administración (CRUD de libros/usuarios, CSV y resumen) conectado a la API; verificado con smoke 20/20, flujo real, CRUD en navegador y Lighthouse 100/100/100; falló: nada en el alcance entregado (pendientes: fases 6-8).
+- Fase 6 — Pruebas unitarias e integración con base local aislada; verificado con `npm run test:cov` (12 suites, 116 pruebas, 0 fallos, 95.37 % líneas y 84.85 % ramas); falló: nada tras corregir la importación de `jest` en ESM y ajustar la expectativa de copias al tope del seed.
+- Fase 7 (parcial) — preparación serverless y smoke local documentados; verificados HTTP 200 en la web, `/api/health`, `/api/libros` y `/api/categorias`, JSON de `vercel.json`, sintaxis de `api/index.js` y búsqueda de patrones de secretos sin resultados; el usuario reportó RLS activo en 7/7 tablas; pendientes confirmar que Vercel usa ese proyecto, smoke transaccional y arranque en frío; falló: ninguna comprobación ejecutada; smoke transaccional no ejecutado para proteger los datos de producción.

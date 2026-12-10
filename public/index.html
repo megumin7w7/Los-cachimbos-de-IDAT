@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0b3d6b" />
+    <meta
+      name="description"
+      content="Biblioteca Digital: busca libros, consulta su disponibilidad y gestiona tus reservas y préstamos."
+    />
+    <title>Catálogo — Biblioteca Digital</title>
+    <link rel="stylesheet" href="/css/estilo.css" />
+  </head>
+  <body>
+    <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+    <header class="cabecera">
+      <div class="contenedor cabecera__interior">
+        <a class="marca" href="#catalogo" aria-label="Biblioteca Digital, ir al catálogo">
+          <span class="marca__icono" aria-hidden="true">▤</span>
+          <span>Biblioteca Digital</span>
+        </a>
+
+        <nav class="navegacion" aria-label="Navegación principal">
+          <ul class="menu">
+            <li>
+              <a id="enlace-catalogo" href="#catalogo" data-vista="catalogo">Catálogo</a>
+            </li>
+            <li>
+              <a id="enlace-cuenta" href="#cuenta" data-vista="cuenta" hidden>
+                Mis reservas y préstamos
+              </a>
+            </li>
+            <li>
+              <a id="enlace-admin" href="#admin" data-vista="admin" hidden>Administración</a>
+            </li>
+            <li>
+              <a id="enlace-acceso" href="#acceso" data-vista="acceso">Acceder</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sesion">
+          <p id="sesion-nombre" class="sesion__nombre" hidden></p>
+          <button id="boton-salir" class="boton boton--claro" type="button" hidden>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" tabindex="-1">
+      <!-- ==================== CATÁLOGO ==================== -->
+      <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo">
+        <div class="contenedor">
+          <header class="seccion__cabecera">
+            <p class="etiqueta">Biblioteca Digital</p>
+            <h1 id="titulo-catalogo" tabindex="-1">Encuentra tu próxima lectura</h1>
+            <p class="seccion__intro">
+              Busca por título, filtra por categoría y reserva en línea. Las reservas duran
+              48 horas; los préstamos, 14 días.
+            </p>
+          </header>
+
+          <form id="form-busqueda" class="buscador" role="search" aria-label="Buscar libros">
+            <div class="buscador__campo buscador__campo--grande">
+              <label for="busqueda">Buscar por título</label>
+              <input
+                id="busqueda"
+                name="q"
+                type="search"
+                autocomplete="off"
+                placeholder="Ej. Cien años de soledad"
+              />
+            </div>
+
+            <div class="buscador__campo">
+              <label for="filtro-categoria">Categoría</label>
+              <select id="filtro-categoria" name="categoria">
+                <option value="">Todas las categorías</option>
+              </select>
+            </div>
+
+            <div class="buscador__campo buscador__campo--check">
+              <input id="solo-disponibles" name="disponible" type="checkbox" />
+              <label for="solo-disponibles">Solo disponibles</label>
+            </div>
+
+            <button type="submit" class="boton boton--secundario">Buscar</button>
+          </form>
+
+          <p
+            id="estado-catalogo"
+            class="estado"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+          ></p>
+
+          <ul id="lista-libros" class="rejilla" aria-label="Libros encontrados"></ul>
+
+          <nav id="paginacion" class="paginacion" aria-label="Paginación del catálogo" hidden>
+            <button id="pagina-anterior" class="boton boton--secundario" type="button">
+              Anterior
+            </button>
+            <span id="pagina-info" class="paginacion__info">Página 1 de 1</span>
+            <button id="pagina-siguiente" class="boton boton--secundario" type="button">
+              Siguiente
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ==================== ACCESO ==================== -->
+      <section id="vista-acceso" class="vista" aria-labelledby="titulo-acceso" hidden>
+        <div class="contenedor">
+          <header class="seccion__cabecera">
+            <p class="etiqueta">Tu cuenta</p>
+            <h1 id="titulo-acceso" tabindex="-1">Accede a tu biblioteca</h1>
+            <p class="seccion__intro">
+              Inicia sesión para reservar libros y consultar tus préstamos. Si eres nuevo,
+              crea una cuenta en segundos.
+            </p>
+          </header>
+
+          <div class="acceso__rejilla">
+            <section class="panel" aria-labelledby="titulo-login">
+              <h2 id="titulo-login">Iniciar sesión</h2>
+              <form id="form-login" class="formulario">
+                <div class="campo">
+                  <label for="login-email">Correo electrónico</label>
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="login-password">Contraseña</label>
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+
+                <p id="error-login" class="mensaje-error" role="alert" hidden></p>
+
+                <button id="login-submit" class="boton boton--primario boton--bloque" type="submit">
+                  Entrar
+                </button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="titulo-registro">
+              <h2 id="titulo-registro">Crear cuenta</h2>
+              <form id="form-registro" class="formulario">
+                <div class="campo">
+                  <label for="registro-nombre">Nombre completo</label>
+                  <input
+                    id="registro-nombre"
+                    name="nombre"
+                    type="text"
+                    autocomplete="name"
+                    maxlength="200"
+                    required
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="registro-email">Correo electrónico</label>
+                  <input
+                    id="registro-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    maxlength="255"
+                    required
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="registro-password">Contraseña</label>
+                  <input
+                    id="registro-password"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="6"
+                    aria-describedby="registro-password-ayuda"
+                    required
+                  />
+                  <p id="registro-password-ayuda" class="ayuda">Mínimo 6 caracteres.</p>
+                </div>
+
+                <div class="campo">
+                  <label for="registro-password2">Repite la contraseña</label>
+                  <input
+                    id="registro-password2"
+                    name="password2"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                  />
+                </div>
+
+                <p id="error-registro" class="mensaje-error" role="alert" hidden></p>
+
+                <button
+                  id="registro-submit"
+                  class="boton boton--primario boton--bloque"
+                  type="submit"
+                >
+                  Crear cuenta
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MIS RESERVAS Y PRÉSTAMOS ==================== -->
+      <section id="vista-cuenta" class="vista" aria-labelledby="titulo-cuenta" hidden>
+        <div class="contenedor">
+          <header class="seccion__cabecera">
+            <p class="etiqueta">Tu actividad</p>
+            <h1 id="titulo-cuenta" tabindex="-1">Mis reservas y préstamos</h1>
+            <p class="seccion__intro">
+              Cuando retiras una reserva, se convierte en un préstamo de 14 días. Devuélvelo
+              desde esta misma página.
+            </p>
+          </header>
+
+          <p
+            id="estado-cuenta"
+            class="estado"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+          ></p>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-reservas">
+            <div class="panel__cabecera">
+              <h2 id="titulo-reservas">Reservas activas</h2>
+              <p>Las reservas vencen a las 48 horas. Cancela si ya no necesitas el libro.</p>
+            </div>
+            <ul id="lista-reservas" class="lista-fichas"></ul>
+          </section>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-prestamos">
+            <div class="panel__cabecera">
+              <h2 id="titulo-prestamos">Préstamos activos</h2>
+              <p>Puedes tener hasta 3 préstamos activos al mismo tiempo.</p>
+            </div>
+            <ul id="lista-prestamos" class="lista-fichas"></ul>
+          </section>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-historial">
+            <div class="panel__cabecera">
+              <h2 id="titulo-historial">Historial de préstamos</h2>
+              <p>Préstamos ya devueltos.</p>
+            </div>
+            <ul id="lista-historial" class="lista-fichas"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== ADMINISTRACIÓN ==================== -->
+      <section id="vista-admin" class="vista" aria-labelledby="titulo-admin" hidden>
+        <div class="contenedor">
+          <header class="seccion__cabecera">
+            <p class="etiqueta">Administración</p>
+            <h1 id="titulo-admin" tabindex="-1">Panel de administración</h1>
+            <p class="seccion__intro">
+              Gestiona el catálogo, las cuentas, la importación de libros y el resumen de
+              actividad de la biblioteca.
+            </p>
+          </header>
+
+          <p
+            id="estado-admin"
+            class="estado"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+          ></p>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-resumen-admin">
+            <div class="panel__cabecera panel__cabecera--acciones">
+              <div>
+                <h2 id="titulo-resumen-admin">Resumen</h2>
+                <p>Datos actualizados de la biblioteca y préstamos vencidos.</p>
+              </div>
+              <button id="admin-refrescar" class="boton boton--secundario" type="button">
+                Actualizar resumen
+              </button>
+            </div>
+            <dl id="admin-totales" class="metricas"></dl>
+            <div id="admin-vencidos" class="admin-vencidos"></div>
+          </section>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-libros-admin">
+            <div class="panel__cabecera panel__cabecera--acciones">
+              <div>
+                <h2 id="titulo-libros-admin">Libros</h2>
+                <p>Crea, edita o elimina lógicamente libros del catálogo.</p>
+              </div>
+              <button id="admin-nuevo-libro" class="boton boton--primario" type="button">
+                Nuevo libro
+              </button>
+            </div>
+
+            <form id="admin-form-busqueda" class="buscador buscador--admin" role="search">
+              <div class="buscador__campo buscador__campo--grande">
+                <label for="admin-q">Buscar libro por título</label>
+                <input id="admin-q" name="q" type="search" autocomplete="off" />
+              </div>
+              <button type="submit" class="boton boton--secundario">Buscar</button>
+            </form>
+
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <caption class="visualmente-oculto">Listado de libros del catálogo</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Título</th>
+                    <th scope="col">Autor</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col" class="tabla__numero">Copias</th>
+                    <th scope="col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-lista-libros"></tbody>
+              </table>
+            </div>
+
+            <nav class="paginacion" aria-label="Paginación de libros del panel" hidden id="admin-paginacion">
+              <button id="admin-pagina-anterior" class="boton boton--secundario" type="button">
+                Anterior
+              </button>
+              <span id="admin-pagina-info" class="paginacion__info">Página 1 de 1</span>
+              <button id="admin-pagina-siguiente" class="boton boton--secundario" type="button">
+                Siguiente
+              </button>
+            </nav>
+          </section>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-usuarios-admin">
+            <div class="panel__cabecera panel__cabecera--acciones">
+              <div>
+                <h2 id="titulo-usuarios-admin">Usuarios</h2>
+                <p>Consulta y administra las cuentas registradas.</p>
+              </div>
+              <button id="admin-nuevo-usuario" class="boton boton--primario" type="button">
+                Nuevo usuario
+              </button>
+            </div>
+
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <caption class="visualmente-oculto">Listado de usuarios</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Correo electrónico</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-lista-usuarios"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel panel--lista" aria-labelledby="titulo-importar">
+            <div class="panel__cabecera">
+              <h2 id="titulo-importar">Importar libros desde CSV</h2>
+              <p>
+                El archivo debe incluir las columnas isbn, titulo, autor_id, categoria_id y
+                copias_totales. Tamaño máximo: 5 MB.
+              </p>
+            </div>
+
+            <form id="form-importar" class="formulario formulario--fila">
+              <div class="campo">
+                <label for="archivo-csv">Archivo CSV</label>
+                <input
+                  id="archivo-csv"
+                  name="archivo"
+                  type="file"
+                  accept=".csv,text/csv"
+                  aria-describedby="archivo-csv-ayuda"
+                  required
+                />
+                <p id="archivo-csv-ayuda" class="ayuda">
+                  Se validan ISBN, UUID, copias y fechas antes de insertar por lotes.
+                </p>
+              </div>
+              <button id="importar-enviar" class="boton boton--primario" type="submit">
+                Importar CSV
+              </button>
+            </form>
+
+            <div id="admin-resultado-importacion" class="resultado-importacion" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor">
+        <p>Biblioteca Digital · Proyecto académico de gestión de biblioteca.</p>
+      </div>
+    </footer>
+
+    <div id="avisos" class="avisos" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div
+      id="alertas"
+      class="avisos avisos--error"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+    ></div>
+
+    <!-- Diálogo de detalle -->
+    <dialog id="dialogo-detalle" class="dialogo" aria-labelledby="detalle-titulo">
+      <div class="dialogo__contenido">
+        <div class="dialogo__cabecera">
+          <h2 id="detalle-titulo">Detalle del libro</h2>
+          <button
+            id="detalle-cerrar"
+            class="dialogo__cerrar"
+            type="button"
+            aria-label="Cerrar detalle del libro"
+          >
+            ×
+          </button>
+        </div>
+
+        <dl class="detalle">
+          <div class="detalle__fila">
+            <dt>Autor</dt>
+            <dd id="detalle-autor">—</dd>
+          </div>
+          <div class="detalle__fila">
+            <dt>Categoría</dt>
+            <dd id="detalle-categoria">—</dd>
+          </div>
+          <div class="detalle__fila">
+            <dt>Año</dt>
+            <dd id="detalle-anio">—</dd>
+          </div>
+          <div class="detalle__fila">
+            <dt>Editorial</dt>
+            <dd id="detalle-editorial">—</dd>
+          </div>
+          <div class="detalle__fila">
+            <dt>ISBN</dt>
+            <dd id="detalle-isbn">—</dd>
+          </div>
+        </dl>
+
+        <p id="detalle-disponibilidad" class="disponibilidad"></p>
+        <p id="detalle-descripcion" class="detalle__descripcion"></p>
+
+        <div class="dialogo__acciones">
+          <button id="detalle-cancelar" class="boton boton--secundario" type="button">
+            Cerrar
+          </button>
+          <button id="detalle-reservar" class="boton boton--primario" type="button">
+            Reservar este libro
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Diálogo de confirmación -->
+    <dialog
+      id="dialogo-confirmar"
+      class="dialogo"
+      aria-labelledby="confirmar-titulo"
+      aria-describedby="confirmar-texto"
+    >
+      <form method="dialog" class="dialogo__contenido">
+        <h2 id="confirmar-titulo">Confirmar acción</h2>
+        <p id="confirmar-texto"></p>
+        <div class="dialogo__acciones">
+          <button class="boton boton--secundario" type="submit" value="cancelar">Cancelar</button>
+          <button id="confirmar-accion" class="boton boton--peligro" type="submit" value="confirmar">
+            Confirmar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Diálogo de libro (solo administración) -->
+    <dialog id="dialogo-libro" class="dialogo dialogo--ancho" aria-labelledby="titulo-dialogo-libro">
+      <form id="form-libro" class="dialogo__contenido">
+        <div class="dialogo__cabecera">
+          <h2 id="titulo-dialogo-libro">Nuevo libro</h2>
+          <button
+            id="libro-cerrar"
+            class="dialogo__cerrar"
+            type="button"
+            aria-label="Cerrar formulario de libro"
+          >
+            ×
+          </button>
+        </div>
+
+        <input id="libro-id" type="hidden" />
+
+        <div class="formulario formulario--rejilla">
+          <div class="campo">
+            <label for="libro-isbn">ISBN</label>
+            <input id="libro-isbn" name="isbn" type="text" maxlength="50" required />
+          </div>
+
+          <div class="campo campo--ancho">
+            <label for="libro-titulo">Título</label>
+            <input id="libro-titulo" name="titulo" type="text" maxlength="300" required />
+          </div>
+
+          <div class="campo">
+            <label for="libro-autor">Autor</label>
+            <select id="libro-autor" name="autor_id" required></select>
+          </div>
+
+          <div class="campo">
+            <label for="libro-categoria">Categoría</label>
+            <select id="libro-categoria" name="categoria_id" required></select>
+          </div>
+
+          <div class="campo">
+            <label for="libro-anio">Año de publicación</label>
+            <input id="libro-anio" name="anio_publicacion" type="number" min="1000" max="3000" step="1" />
+          </div>
+
+          <div class="campo">
+            <label for="libro-editorial">Editorial</label>
+            <input id="libro-editorial" name="editorial" type="text" maxlength="200" />
+          </div>
+
+          <div class="campo">
+            <label for="libro-copias-totales">Copias totales</label>
+            <input id="libro-copias-totales" name="copias_totales" type="number" min="1" step="1" required />
+          </div>
+
+          <div class="campo">
+            <label for="libro-copias-disponibles">Copias disponibles</label>
+            <input
+              id="libro-copias-disponibles"
+              name="copias_disponibles"
+              type="number"
+              min="0"
+              step="1"
+              required
+            />
+          </div>
+
+          <div class="campo campo--ancho">
+            <label for="libro-portada">URL de portada (opcional)</label>
+            <input id="libro-portada" name="portada_url" type="url" maxlength="500" />
+          </div>
+
+          <div class="campo campo--ancho">
+            <label for="libro-descripcion">Descripción (opcional)</label>
+            <textarea id="libro-descripcion" name="descripcion" rows="3"></textarea>
+          </div>
+
+          <div id="campo-libro-activo" class="campo campo--check campo--ancho" hidden>
+            <input id="libro-activo" name="activo" type="checkbox" checked />
+            <label for="libro-activo">Libro activo en el catálogo</label>
+          </div>
+        </div>
+
+        <p id="error-libro" class="mensaje-error" role="alert" hidden></p>
+
+        <div class="dialogo__acciones">
+          <button id="libro-cancelar" class="boton boton--secundario" type="button">Cancelar</button>
+          <button id="libro-guardar" class="boton boton--primario" type="submit">Guardar libro</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Diálogo de usuario (solo administración) -->
+    <dialog id="dialogo-usuario" class="dialogo" aria-labelledby="titulo-dialogo-usuario">
+      <form id="form-usuario" class="dialogo__contenido">
+        <div class="dialogo__cabecera">
+          <h2 id="titulo-dialogo-usuario">Nuevo usuario</h2>
+          <button
+            id="usuario-cerrar"
+            class="dialogo__cerrar"
+            type="button"
+            aria-label="Cerrar formulario de usuario"
+          >
+            ×
+          </button>
+        </div>
+
+        <input id="usuario-id" type="hidden" />
+
+        <div class="formulario">
+          <div class="campo">
+            <label for="usuario-nombre">Nombre completo</label>
+            <input id="usuario-nombre" name="nombre" type="text" maxlength="200" required />
+          </div>
+
+          <div class="campo">
+            <label for="usuario-email">Correo electrónico</label>
+            <input id="usuario-email" name="email" type="email" maxlength="255" required />
+          </div>
+
+          <div class="campo">
+            <label for="usuario-password">Contraseña</label>
+            <input
+              id="usuario-password"
+              name="password"
+              type="password"
+              minlength="6"
+              autocomplete="new-password"
+              aria-describedby="usuario-password-ayuda"
+            />
+            <p id="usuario-password-ayuda" class="ayuda">Mínimo 6 caracteres.</p>
+          </div>
+
+          <div class="campo">
+            <label for="usuario-rol">Rol</label>
+            <select id="usuario-rol" name="rol" required>
+              <option value="usuario">Usuario</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+
+          <div id="campo-usuario-activo" class="campo campo--check" hidden>
+            <input id="usuario-activo" name="activo" type="checkbox" checked />
+            <label for="usuario-activo">Cuenta activa</label>
+          </div>
+        </div>
+
+        <p id="error-usuario" class="mensaje-error" role="alert" hidden></p>
+
+        <div class="dialogo__acciones">
+          <button id="usuario-cancelar" class="boton boton--secundario" type="button">Cancelar</button>
+          <button id="usuario-guardar" class="boton boton--primario" type="submit">Guardar usuario</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

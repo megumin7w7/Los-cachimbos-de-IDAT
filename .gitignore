@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Entorno (nunca subir secretos)
+.env
+.env.local
+.env.production
+.vercel/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Cobertura y pruebas
+coverage/
+docs/evidencias/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.vercel
+.env*

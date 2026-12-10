@@ -1,0 +1,877 @@
+openapi: 3.0.3
+info:
+  title: API Gestión de Biblioteca Digital
+  version: 1.0.0
+  description: API REST para gestión de libros, usuarios, reservas y préstamos de una biblioteca digital.
+servers:
+  - url: http://localhost:3000
+    description: Servidor local de desarrollo
+  - url: https://api.biblioteca.vercel.app
+    description: Servidor de producción (Vercel)
+tags:
+  - name: auth
+    description: Autenticación (registro, login, perfil)
+  - name: libros
+    description: CRUD y consulta de libros
+  - name: categorias
+    description: Catálogo de categorías
+  - name: autores
+    description: Catálogo de autores
+  - name: usuarios
+    description: Gestión de usuarios
+  - name: reservas
+    description: Reservas de libros
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - codigo
+            - mensaje
+            - requestId
+          properties:
+            codigo:
+              type: string
+              example: "VALIDATION_ERROR"
+            mensaje:
+              type: string
+              example: "El campo email es obligatorio"
+            detalles:
+              type: object
+              nullable: true
+            requestId:
+              type: string
+              example: "req_abc123"
+
+    Usuario:
+      type: object
+      required:
+        - id
+        - nombre
+        - email
+        - rol
+        - activo
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        email:
+          type: string
+          format: email
+        rol:
+          type: string
+          enum: [admin, usuario]
+        activo:
+          type: boolean
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+  - name: prestamos
+    description: Préstamos y devoluciones
+  - name: importar
+    description: Importación masiva de libros por CSV
+  - name: reportes
+    description: Reportes administrativos
+  - name: health
+    description: Estado del servicio
+paths: {}
+    UsuarioRegistro:
+      type: object
+      required:
+        - nombre
+        - email
+        - password
+        - rol
+      properties:
+        nombre:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 6
+        rol:
+          type: string
+          enum: [admin, usuario]
+          default: usuario
+
+    UsuarioLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    Token:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIs..."
+
+    Libro:
+      type: object
+      required:
+        - id
+        - isbn
+        - titulo
+        - autor_id
+        - categoria_id
+        - copias_totales
+        - copias_disponibles
+        - activo
+      properties:
+        id:
+          type: string
+          format: uuid
+        isbn:
+          type: string
+        titulo:
+          type: string
+        autor_id:
+          type: string
+          format: uuid
+        categoria_id:
+          type: string
+          format: uuid
+        anio_publicacion:
+          type: integer
+        editorial:
+          type: string
+        descripcion:
+          type: string
+        portada_url:
+          type: string
+          format: uri
+        copias_totales:
+          type: integer
+          minimum: 1
+        copias_disponibles:
+          type: integer
+          minimum: 0
+        activo:
+          type: boolean
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+    LibroInput:
+      type: object
+      required:
+        - isbn
+        - titulo
+        - autor_id
+        - categoria_id
+        - copias_totales
+      properties:
+        isbn:
+          type: string
+        titulo:
+          type: string
+        autor_id:
+          type: string
+          format: uuid
+        categoria_id:
+          type: string
+          format: uuid
+        anio_publicacion:
+          type: integer
+        editorial:
+          type: string
+        descripcion:
+          type: string
+        portada_url:
+          type: string
+          format: uri
+        copias_totales:
+          type: integer
+          minimum: 1
+
+    Categoria:
+      type: object
+      required:
+        - id
+        - nombre
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+    Autor:
+      type: object
+      required:
+        - id
+        - nombre
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+    Reserva:
+      type: object
+      required:
+        - id
+        - usuario_id
+        - libro_id
+        - estado
+        - fecha_reserva
+        - fecha_expiracion
+      properties:
+        id:
+          type: string
+          format: uuid
+        usuario_id:
+          type: string
+          format: uuid
+        libro_id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [activa, cancelada, retirada, expirada]
+        fecha_reserva:
+          type: string
+          format: date-time
+        fecha_expiracion:
+          type: string
+          format: date-time
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+    Prestamo:
+      type: object
+      required:
+        - id
+        - usuario_id
+        - libro_id
+        - fecha_prestamo
+        - fecha_vencimiento
+        - estado
+      properties:
+        id:
+          type: string
+          format: uuid
+        usuario_id:
+          type: string
+          format: uuid
+        libro_id:
+          type: string
+          format: uuid
+        reserva_id:
+          type: string
+          format: uuid
+          nullable: true
+        fecha_prestamo:
+          type: string
+          format: date-time
+        fecha_vencimiento:
+          type: string
+          format: date-time
+        fecha_devolucion:
+          type: string
+          format: date-time
+          nullable: true
+        estado:
+          type: string
+          enum: [activo, devuelto]
+        creado_en:
+          type: string
+          format: date-time
+        actualizado_en:
+          type: string
+          format: date-time
+
+paths:
+  /api/auth/registro:
+    post:
+      tags: [auth]
+      summary: Registrar un nuevo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRegistro'
+      responses:
+        '201':
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Iniciar sesión y obtener JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioLogin'
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          $ref: '#/components/responses/Error401'
+
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Obtener el usuario autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Usuario200'
+        '401':
+          $ref: '#/components/responses/Error401'
+
+  /api/libros:
+    get:
+      tags: [libros]
+      summary: Listar libros con búsqueda, paginación y orden
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+          description: Búsqueda por título
+        - in: query
+          name: categoria
+          schema: { type: string }
+        - in: query
+          name: disponible
+          schema: { type: boolean }
+        - in: query
+          name: pagina
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limite
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: orden
+          schema: { type: string, default: "titulo" }
+      responses:
+        '200':
+          description: Lista de libros
+    post:
+      tags: [libros]
+      summary: Crear un libro (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibroInput'
+      responses:
+        '201':
+          description: Libro creado
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/libros/{id}:
+    get:
+      tags: [libros]
+      summary: Obtener un libro por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          $ref: '#/components/responses/Libro200'
+        '404':
+          $ref: '#/components/responses/Error404'
+    put:
+      tags: [libros]
+      summary: Actualizar un libro (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibroInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Libro200'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+    delete:
+      tags: [libros]
+      summary: Eliminar lógicamente un libro (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Libro eliminado lógicamente
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+
+  /api/categorias:
+    get:
+      tags: [categorias]
+      summary: Listar categorías
+      responses:
+        '200':
+          description: Lista de categorías
+
+  /api/autores:
+    get:
+      tags: [autores]
+      summary: Listar autores
+      responses:
+        '200':
+          description: Lista de autores
+
+  /api/usuarios:
+    get:
+      tags: [usuarios]
+      summary: Listar usuarios (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de usuarios
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    post:
+      tags: [usuarios]
+      summary: Crear usuario (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRegistro'
+      responses:
+        '201':
+          $ref: '#/components/responses/Usuario200'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/usuarios/{id}:
+    get:
+      tags: [usuarios]
+      summary: Obtener un usuario (admin o el propio usuario)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          $ref: '#/components/responses/Usuario200'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    put:
+      tags: [usuarios]
+      summary: Actualizar un usuario (admin o el propio usuario)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRegistro'
+      responses:
+        '200':
+          $ref: '#/components/responses/Usuario200'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    delete:
+      tags: [usuarios]
+      summary: Eliminar lógicamente un usuario (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Usuario eliminado lógicamente
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+
+  /api/reservas:
+    get:
+      tags: [reservas]
+      summary: Listar reservas (usuario ve las suyas, admin ve todas)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de reservas
+        '401':
+          $ref: '#/components/responses/Error401'
+    post:
+      tags: [reservas]
+      summary: Crear una reserva
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [libro_id]
+              properties:
+                libro_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          $ref: '#/components/responses/Reserva200'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/reservas/{id}:
+    delete:
+      tags: [reservas]
+      summary: Cancelar una reserva (dueño o admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Reserva cancelada
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+
+  /api/reservas/{id}/retirar:
+    post:
+      tags: [reservas]
+      summary: Retirar un libro reservado (convierte reserva en préstamo)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          $ref: '#/components/responses/Prestamo200'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/prestamos:
+    get:
+      tags: [prestamos]
+      summary: Listar préstamos (usuario o admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de préstamos
+        '401':
+          $ref: '#/components/responses/Error401'
+
+  /api/prestamos/historial:
+    get:
+      tags: [prestamos]
+      summary: Historial de préstamos (usuario o admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Historial de préstamos
+        '401':
+          $ref: '#/components/responses/Error401'
+
+  /api/prestamos/{id}/devolver:
+    post:
+      tags: [prestamos]
+      summary: Devolver un préstamo (dueño o admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          $ref: '#/components/responses/Prestamo200'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+
+  /api/libros/importar:
+    post:
+      tags: [importar]
+      summary: Importar libros desde CSV (máximo 5 MB, admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Importación completada
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '413':
+          description: Archivo demasiado grande
+
+  /api/reportes/resumen:
+    get:
+      tags: [reportes]
+      summary: Resumen de la biblioteca (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resumen con totales, vencidos, libros más prestados, usuarios activos
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+
+  /api/reportes/vencidos:
+    get:
+      tags: [reportes]
+      summary: Listar préstamos vencidos (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de préstamos vencidos
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+
+  /api/health:
+    get:
+      tags: [health]
+      summary: Estado del servicio
+      responses:
+        '200':
+          description: Servicio operativo
+
+  /api/health:
+    get:
+      tags: [health]
+      summary: Estado del servicio
+      responses:
+        '200':
+          description: Servicio operativo
+
+components:
+  responses:
+    Error400:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Sin sesión o token inválido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Sin permiso para el recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: Conflicto (duplicado, sin copias, etc.)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Libro200:
+      description: Libro
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Libro'
+    Usuario200:
+      description: Usuario
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Usuario'
+    Reserva200:
+      description: Reserva
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Reserva'
+    Prestamo200:
+      description: Préstamo
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Prestamo'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
