@@ -169,3 +169,11 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Títulos de navegación | `public/js/app.js`: las cuatro vistas actualizan `document.title` con el nombre nuevo | PASS |
 | Alcance | No se modificaron navegación, autenticación, catálogo ni favicon | PASS |
 | Validación de sintaxis/diff | `node --check public/js/app.js`, búsqueda de `Biblioteca Digital` en `public/` y `git diff --check` | PASS |
+
+## Fase 7 — agotamiento de conexiones (parcial)
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Pool de Node.js en serverless | `src/db/pool.js` limita el pool a 1 conexión por instancia; `node --check src/db/pool.js` | PASS |
+| Modo de conexión | Supabase recomienda Transaction Pooler para funciones serverless; la documentación ahora indica puerto 6543 y no Session Pooler/5432 | PASS (documentación oficial consultada) |
+| Variables y despliegue | No se leyó `.env`; falta que el usuario actualice `DATABASE_URL` en Vercel Production/Preview y redepliegue | PENDIENTE |

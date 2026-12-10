@@ -53,6 +53,8 @@ DATABASE_URL=postgresql://postgres.<proyecto>:<contraseña>@<host>:5432/postgres
 Si la contraseña tiene caracteres especiales, codifícalos como URL (`@` → `%40`, `#` → `%23`, etc.).
 
 > El pooler en modo transacción no mantiene sesiones; úsalo para la aplicación, no para tareas administrativas largas.
+>
+> En Vercel usa el **Transaction pooler** (puerto `6543`), no el Session pooler (`5432`). `src/db/pool.js` limita el pool de Node.js a una conexión por instancia para evitar que el escalado serverless multiplique las conexiones. Si aparece `EMAXCONNSESSION`, revisa `DATABASE_URL` en las variables de Vercel.
 
 ### 2.3 Aplicar migración y datos de ejemplo
 

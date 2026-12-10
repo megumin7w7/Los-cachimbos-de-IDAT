@@ -9,7 +9,7 @@ const esBaseLocal = ['localhost', '127.0.0.1', '::1'].includes(hostBaseDatos);
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
   ssl: esBaseLocal ? false : { rejectUnauthorized: false },
-  max: 10, // Pool pequeño para evitar agotar conexiones en Vercel
+  max: 1, // Cada instancia serverless conserva su propio pool.
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
 });
