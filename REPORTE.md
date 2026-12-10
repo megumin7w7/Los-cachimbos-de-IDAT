@@ -186,3 +186,12 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Presentación | `public/css/estilo.css` mantiene el tamaño y hover del logo y adapta el PNG con `object-fit: cover` | PASS |
 | Archivo y diff | PNG existente; el glifo anterior ya no aparece; `git diff --check` | PASS |
 | Portadas en `public/img/hentai` | No se conectaron al catálogo; pendiente confirmar autorización de uso y que el contenido represente exclusivamente adultos | PENDIENTE |
+
+## Fase 5 — música de fondo (parcial)
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Reproductor | `public/index.html` incrusta el video de YouTube indicado, intenta autoplay, y permite controles y repetición | PASS (revisión estática) |
+| Navegador | Se informa que el autoplay con sonido puede requerir interacción; el reproductor queda visible y puede contraerse | PASS |
+| Política de seguridad | `src/app.js` permite `www.youtube-nocookie.com` en `frame-src`; `node --check src/app.js` | PASS |
+| Despliegue | Pendiente desplegar y probar en el navegador; YouTube o la política de autoplay pueden impedir el sonido automático | PENDIENTE |

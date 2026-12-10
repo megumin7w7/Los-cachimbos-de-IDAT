@@ -35,7 +35,11 @@ export function createApp() {
           'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
           'style-src': ["'self'", 'https://accounts.google.com/gsi/style'],
           'connect-src': ["'self'", 'https://accounts.google.com/gsi/'],
-          'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+          'frame-src': [
+            "'self'",
+            'https://accounts.google.com/gsi/',
+            'https://www.youtube-nocookie.com',
+          ],
         },
       },
       crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
