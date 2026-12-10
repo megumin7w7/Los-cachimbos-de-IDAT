@@ -150,15 +150,14 @@ a {
 }
 
 .marca__icono {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 2rem;
   height: 2rem;
+  object-fit: cover;
   border: 1px solid rgba(102, 240, 208, 0.58);
   border-radius: 10px;
   background: linear-gradient(145deg, rgba(102, 240, 208, 0.16), rgba(92, 111, 255, 0.12));
   box-shadow: 0 0 22px rgba(102, 240, 208, 0.16);
-  font-size: 1rem;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 

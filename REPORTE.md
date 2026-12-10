@@ -177,3 +177,12 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Pool de Node.js en serverless | `src/db/pool.js` limita el pool a 1 conexión por instancia; `node --check src/db/pool.js` | PASS |
 | Modo de conexión | Supabase recomienda Transaction Pooler para funciones serverless; la documentación ahora indica puerto 6543 y no Session Pooler/5432 | PASS (documentación oficial consultada) |
 | Variables y despliegue | No se leyó `.env`; falta que el usuario actualice `DATABASE_URL` en Vercel Production/Preview y redepliegue | PENDIENTE |
+
+## Fase 5 — logo PNG del encabezado (parcial)
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Marca del encabezado | `public/index.html` usa `public/favicon.png` como imagen decorativa con etiqueta accesible en el enlace | PASS |
+| Presentación | `public/css/estilo.css` mantiene el tamaño y hover del logo y adapta el PNG con `object-fit: cover` | PASS |
+| Archivo y diff | PNG existente; el glifo anterior ya no aparece; `git diff --check` | PASS |
+| Portadas en `public/img/hentai` | No se conectaron al catálogo; pendiente confirmar autorización de uso y que el contenido represente exclusivamente adultos | PENDIENTE |
