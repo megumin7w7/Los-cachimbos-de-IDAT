@@ -216,6 +216,7 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Pruebas de integración | `npm test -- --runInBand` contra PostgreSQL local desechable en `127.0.0.1:55433`: 13 suites, 126 pruebas, 0 fallos, 30.272 s | PASS |
 | Verificación estática | `node --check` de todos los módulos, 164 IDs únicos, 138 referencias `getElementById` resueltas y `git diff --check` sin errores | PASS |
 | Responsive | Edge headless a 390 × 844: sin desbordamiento horizontal; sidebar fuera de lienzo y menú operativo en usuario y admin | PASS |
+| Música de fondo | MP3 servido desde `/audio/`, `readyState: 4` y `paused: false` en producción tras 217 s de reproducción, volumen 0.35 | PASS |
 | Despliegue | `https://biblioteca-two-jade.vercel.app` sirve el HTML nuevo con `estilo.css?v=roles-2`; salud 200 y catálogo, login admin/usuario, cuenta y los cuatro paneles admin verificados en navegador | PASS |
 | Google Client ID | Variable presente en Vercel Production y Preview; `/api/auth/google/config` responde `configurada: true` con un cliente de 72 caracteres | PASS |
 | Origen autorizado de Google | El navegador de producción muestra `[GSI_LOGGER]: The given origin is not allowed for the given client ID`; falta agregar `https://biblioteca-two-jade.vercel.app` en Google Cloud | BLOQUEADO (acción del usuario) |
