@@ -75,7 +75,7 @@ describe('inicio de sesión', () => {
   test('admin y usuario pueden iniciar sesión', async () => {
     const admin = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'admin@biblioteca.com', password: 'Admin123!' });
+      .send({ email: 'admin@biblioteca.com', password: '12345678' });
     expect(admin.status).toBe(200);
     expect(admin.body.datos.usuario.rol).toBe('admin');
     expect(admin.body.datos.token).toEqual(expect.any(String));

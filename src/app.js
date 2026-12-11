@@ -33,7 +33,11 @@ export function createApp() {
         directives: {
           ...helmet.contentSecurityPolicy.getDefaultDirectives(),
           'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
-          'style-src': ["'self'", 'https://accounts.google.com/gsi/style'],
+          'style-src': [
+            "'self'",
+            "'unsafe-inline'",
+            'https://accounts.google.com/gsi/style',
+          ],
           'connect-src': ["'self'", 'https://accounts.google.com/gsi/'],
           'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
         },

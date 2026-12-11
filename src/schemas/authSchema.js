@@ -5,7 +5,6 @@ export const authRegistroSchema = z.object({
     nombre: z.string().min(1, 'Nombre es obligatorio').max(200),
     email: z.string().email('Email inválido').max(255),
     password: z.string().min(6, 'Contraseña debe tener al menos 6 caracteres'),
-    rol: z.enum(['admin', 'usuario']).optional(),
   }),
 });
 

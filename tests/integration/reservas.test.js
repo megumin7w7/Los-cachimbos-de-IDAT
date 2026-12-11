@@ -11,7 +11,7 @@ let libroId;
 
 beforeEach(async () => {
   await reiniciarBaseDeDatos();
-  tokenAdmin = await iniciarSesion('admin@biblioteca.com', 'Admin123!');
+  tokenAdmin = await iniciarSesion('admin@biblioteca.com', '12345678');
   tokenU1 = await iniciarSesion('usuario1@biblioteca.com', 'Usuario123!');
   tokenU2 = await iniciarSesion('usuario2@biblioteca.com', 'Usuario123!');
   tokenU4 = await iniciarSesion('usuario4@biblioteca.com', 'Usuario123!');

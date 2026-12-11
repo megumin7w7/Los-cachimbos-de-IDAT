@@ -3,6 +3,7 @@ import {
   confirmar,
   crear,
   formatearFecha,
+  formatearFechaHora,
   mostrarAviso,
   mostrarError,
 } from './ui.js';
@@ -28,6 +29,7 @@ function elementos() {
   return {
     vista: document.getElementById('vista-admin'),
     estado: document.getElementById('estado-admin'),
+    generadoEn: document.getElementById('admin-generado-en'),
     totales: document.getElementById('admin-totales'),
     vencidos: document.getElementById('admin-vencidos'),
     refrescar: document.getElementById('admin-refrescar'),
@@ -188,6 +190,10 @@ async function cargarResumen() {
         crear('dd', { texto: valor === undefined || valor === null ? '—' : String(valor) })
       );
       el.totales.append(metrica);
+    }
+
+    if (el.generadoEn) {
+      el.generadoEn.textContent = `Actualizado: ${formatearFechaHora(new Date())}`;
     }
 
     el.vencidos.replaceChildren();

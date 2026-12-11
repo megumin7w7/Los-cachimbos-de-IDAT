@@ -9,7 +9,7 @@ async function hash(password) {
 }
 
 async function generar() {
-  const adminHash = await hash('Admin123!');
+  const adminHash = await hash('12345678');
   const userHash = await hash('Usuario123!');
 
   let sql = `-- ============================================================================

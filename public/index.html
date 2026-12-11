@@ -3,434 +3,973 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#070a12" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F8F9FA" />
     <meta
       name="description"
-      content="La Gran Biblioteca de Alejandría: busca libros, consulta su disponibilidad y gestiona tus reservas y préstamos."
+      content="Biblioteca Digital de Los Cachimbos de IDAT: consulta el catálogo, reserva libros y gestiona tus préstamos."
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>Catálogo — La Gran Biblioteca de Alejandría</title>
-    <link rel="stylesheet" href="/css/estilo.css?v=d64e63e" />
+    <title>Catálogo — Biblioteca Digital</title>
+    <link rel="stylesheet" href="/css/estilo.css?v=roles-2" />
   </head>
-  <body>
+  <body class="layout-invitado" data-layout="invitado" data-vista="catalogo">
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
 
-    <header class="cabecera">
-      <div class="contenedor cabecera__interior">
-        <a
-          class="marca"
-          href="#catalogo"
-          aria-label="La Gran Biblioteca de Alejandría, ir al catálogo"
-        >
-          <img class="marca__icono" src="/favicon.png" alt="" aria-hidden="true" />
-          <span>La Gran Biblioteca de Alejandría</span>
+    <!-- ==================== CABECERA PÚBLICA (INVITADOS) ==================== -->
+    <header id="cabecera-publica" class="cabecera-publica">
+      <div class="contenedor cabecera-publica__interior">
+        <a class="marca" href="#catalogo" aria-label="Biblioteca Digital, ir al catálogo">
+          <span class="marca__logo" aria-hidden="true">B</span>
+          <span class="marca__texto">
+            <strong>Biblioteca Digital</strong>
+            <small>Los Cachimbos de IDAT</small>
+          </span>
         </a>
 
-        <nav class="navegacion" aria-label="Navegación principal">
-          <ul class="menu">
-            <li>
-              <a id="enlace-catalogo" href="#catalogo" data-vista="catalogo">Catálogo</a>
-            </li>
-            <li>
-              <a id="enlace-cuenta" href="#cuenta" data-vista="cuenta" hidden>
-                Mis reservas y préstamos
-              </a>
-            </li>
-            <li>
-              <a id="enlace-admin" href="#admin" data-vista="admin" hidden>Administración</a>
-            </li>
-            <li>
-              <a id="enlace-acceso" href="#acceso" data-vista="acceso">Acceder</a>
-            </li>
-          </ul>
-        </nav>
-
-        <div class="sesion">
-          <p id="sesion-nombre" class="sesion__nombre" hidden></p>
-          <button id="boton-salir" class="boton boton--claro" type="button" hidden>
-            Cerrar sesión
+        <nav class="cabecera-publica__nav" aria-label="Navegación pública">
+          <a class="enlace-publico" href="#catalogo">Catálogo</a>
+          <button class="enlace-publico" type="button" data-abrir-acceso="login">
+            Iniciar sesión
           </button>
-        </div>
+          <button
+            class="boton boton--primario boton--pequeno"
+            type="button"
+            data-abrir-acceso="registro"
+          >
+            Crear cuenta
+          </button>
+        </nav>
       </div>
     </header>
 
-    <main id="contenido" tabindex="-1">
-      <!-- ==================== CATÁLOGO ==================== -->
-      <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo" hidden>
-        <div class="contenedor">
-          <header class="seccion__cabecera">
-            <p class="etiqueta">La Gran Biblioteca de Alejandría</p>
-            <h1 id="titulo-catalogo" tabindex="-1">Encuentra tu próxima lectura</h1>
-            <p class="seccion__intro">
-              Busca por título, filtra por categoría y reserva en línea. Las reservas duran
-              48 horas; los préstamos, 14 días.
-            </p>
-          </header>
-
-          <form id="form-busqueda" class="buscador" role="search" aria-label="Buscar libros">
-            <div class="buscador__campo buscador__campo--grande">
-              <label for="busqueda">Buscar por título</label>
-              <input
-                id="busqueda"
-                name="q"
-                type="search"
-                autocomplete="off"
-                placeholder="Ej. Cien años de soledad"
-              />
-            </div>
-
-            <div class="buscador__campo">
-              <label for="filtro-categoria">Categoría</label>
-              <select id="filtro-categoria" name="categoria">
-                <option value="">Todas las categorías</option>
-              </select>
-            </div>
-
-            <div class="buscador__campo buscador__campo--check">
-              <input id="solo-disponibles" name="disponible" type="checkbox" />
-              <label for="solo-disponibles">Solo disponibles</label>
-            </div>
-
-            <button type="submit" class="boton boton--secundario">Buscar</button>
-          </form>
-
-          <p
-            id="estado-catalogo"
-            class="estado"
-            role="status"
-            aria-live="polite"
-            tabindex="-1"
-          ></p>
-
-          <ul id="lista-libros" class="rejilla" aria-label="Libros encontrados"></ul>
-
-          <nav id="paginacion" class="paginacion" aria-label="Paginación del catálogo" hidden>
-            <button id="pagina-anterior" class="boton boton--secundario" type="button">
-              Anterior
-            </button>
-            <span id="pagina-info" class="paginacion__info">Página 1 de 1</span>
-            <button id="pagina-siguiente" class="boton boton--secundario" type="button">
-              Siguiente
-            </button>
-          </nav>
+    <!-- ==================== APLICACIÓN CON SIDEBAR ==================== -->
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar" aria-label="Navegación lateral" hidden>
+        <div class="sidebar__marca">
+          <a class="marca marca--sidebar" href="#catalogo" aria-label="Biblioteca Digital">
+            <span class="marca__logo" aria-hidden="true">B</span>
+            <span class="marca__texto">
+              <strong>Biblioteca Digital</strong>
+              <small>Los Cachimbos de IDAT</small>
+            </span>
+          </a>
         </div>
-      </section>
 
-      <!-- ==================== ACCESO ==================== -->
-      <section id="vista-acceso" class="vista" aria-labelledby="titulo-acceso">
-        <div class="contenedor">
-          <header class="seccion__cabecera">
-            <p class="etiqueta">Tu cuenta</p>
-            <h1 id="titulo-acceso" tabindex="-1">Crea tu cuenta</h1>
-            <p class="seccion__intro">
-              Regístrate para reservar libros y consultar tus préstamos. También puedes
-              continuar con Google.
-            </p>
-          </header>
+        <nav id="nav-usuario" class="sidebar__nav" aria-label="Portal de usuario" hidden>
+          <p class="sidebar__grupo">Portal</p>
+          <a id="enlace-catalogo" class="nav-item" href="#catalogo" data-vista="catalogo">
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span>Catálogo</span>
+          </a>
+          <a id="enlace-cuenta" class="nav-item" href="#cuenta" data-vista="cuenta" hidden>
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>Mis préstamos</span>
+          </a>
+          <a
+            id="enlace-admin"
+            class="nav-item"
+            href="#admin/resumen"
+            data-vista="admin"
+            hidden
+          >
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>Panel de administración</span>
+          </a>
+        </nav>
 
-          <div class="acceso__rejilla">
-            <section class="panel" aria-labelledby="titulo-registro">
-              <h2 id="titulo-registro">Crear cuenta</h2>
-              <form id="form-registro" class="formulario">
-                <div class="campo">
-                  <label for="registro-nombre">Nombre completo</label>
-                  <input
-                    id="registro-nombre"
-                    name="nombre"
-                    type="text"
-                    autocomplete="name"
-                    maxlength="200"
-                    required
-                  />
-                </div>
+        <nav id="nav-admin" class="sidebar__nav" aria-label="Administración" hidden>
+          <p class="sidebar__grupo">Administración</p>
+          <a id="admin-enlace-resumen" class="nav-item" href="#admin/resumen" data-panel="resumen">
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19V9" />
+              <path d="M10 19V5" />
+              <path d="M16 19v-7" />
+              <path d="M22 19V3" />
+            </svg>
+            <span>Resumen</span>
+          </a>
+          <a id="admin-enlace-libros" class="nav-item" href="#admin/libros" data-panel="libros">
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span>Libros</span>
+          </a>
+          <a
+            id="admin-enlace-usuarios"
+            class="nav-item"
+            href="#admin/usuarios"
+            data-panel="usuarios"
+          >
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Usuarios</span>
+          </a>
+          <a
+            id="admin-enlace-importar"
+            class="nav-item"
+            href="#admin/importar"
+            data-panel="importar"
+          >
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="m17 8-5-5-5 5" />
+              <path d="M12 3v12" />
+            </svg>
+            <span>Importar CSV</span>
+          </a>
+          <a
+            id="admin-enlace-reportes"
+            class="nav-item"
+            href="#admin/reportes"
+            data-panel="reportes"
+          >
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8" />
+              <path d="M8 17h6" />
+            </svg>
+            <span>Reportes</span>
+          </a>
 
-                <div class="campo">
-                  <label for="registro-email">Correo electrónico</label>
-                  <input
-                    id="registro-email"
-                    name="email"
-                    type="email"
-                    autocomplete="email"
-                    maxlength="255"
-                    required
-                  />
-                </div>
+          <p class="sidebar__grupo">Sitio</p>
+          <a id="admin-enlace-sitio" class="nav-item" href="#catalogo">
+            <svg
+              class="nav-item__icono"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+            </svg>
+            <span>Ver sitio público</span>
+          </a>
+        </nav>
 
-                <div class="campo">
-                  <label for="registro-password">Contraseña</label>
-                  <input
-                    id="registro-password"
-                    name="password"
-                    type="password"
-                    autocomplete="new-password"
-                    minlength="6"
-                    aria-describedby="registro-password-ayuda"
-                    required
-                  />
-                  <p id="registro-password-ayuda" class="ayuda">Mínimo 6 caracteres.</p>
-                </div>
-
-                <div class="campo">
-                  <label for="registro-password2">Repite la contraseña</label>
-                  <input
-                    id="registro-password2"
-                    name="password2"
-                    type="password"
-                    autocomplete="new-password"
-                    minlength="6"
-                    required
-                  />
-                </div>
-
-                <p id="error-registro" class="mensaje-error" role="alert" hidden></p>
-
-                <button
-                  id="registro-submit"
-                  class="boton boton--primario boton--bloque"
-                  type="submit"
-                >
-                  Crear cuenta
-                </button>
-              </form>
-
-              <div class="acceso__separador"><span>O continúa con</span></div>
-              <div id="google-button-container" class="acceso__google"></div>
-              <p id="aviso-google" class="ayuda acceso__aviso-google" role="status" hidden></p>
-              <p id="error-google" class="mensaje-error" role="alert" hidden></p>
-            </section>
-
-            <section class="panel" aria-labelledby="titulo-login">
-              <h2 id="titulo-login">¿Ya tienes una cuenta?</h2>
-              <form id="form-login" class="formulario">
-                <div class="campo">
-                  <label for="login-email">Correo electrónico</label>
-                  <input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    autocomplete="username"
-                    required
-                  />
-                </div>
-
-                <div class="campo">
-                  <label for="login-password">Contraseña</label>
-                  <input
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                  />
-                </div>
-
-                <p id="error-login" class="mensaje-error" role="alert" hidden></p>
-
-                <button id="login-submit" class="boton boton--primario boton--bloque" type="submit">
-                  Iniciar sesión
-                </button>
-              </form>
-            </section>
+        <div class="sidebar__pie">
+          <div id="sidebar-usuario" class="sidebar__usuario">
+            <span id="sesion-inicial" class="avatar" aria-hidden="true">?</span>
+            <div class="sidebar__usuario-datos">
+              <p id="sesion-nombre" class="sidebar__usuario-nombre"></p>
+              <p id="sesion-rol" class="sidebar__usuario-rol"></p>
+            </div>
           </div>
+          <button
+            id="boton-salir"
+            class="boton boton--secundario boton--bloque boton--pequeno"
+            type="button"
+          >
+            Cerrar sesión
+          </button>
         </div>
-      </section>
+      </aside>
 
-      <!-- ==================== MIS RESERVAS Y PRÉSTAMOS ==================== -->
-      <section id="vista-cuenta" class="vista" aria-labelledby="titulo-cuenta" hidden>
-        <div class="contenedor">
-          <header class="seccion__cabecera">
-            <p class="etiqueta">Tu actividad</p>
-            <h1 id="titulo-cuenta" tabindex="-1">Mis reservas y préstamos</h1>
-            <p class="seccion__intro">
-              Cuando retiras una reserva, se convierte en un préstamo de 14 días. Devuélvelo
-              desde esta misma página.
-            </p>
-          </header>
+      <div id="sidebar-fondo" class="sidebar-fondo" hidden></div>
 
-          <p
-            id="estado-cuenta"
-            class="estado"
-            role="status"
-            aria-live="polite"
-            tabindex="-1"
-          ></p>
-
-          <section class="panel panel--lista" aria-labelledby="titulo-reservas">
-            <div class="panel__cabecera">
-              <h2 id="titulo-reservas">Reservas activas</h2>
-              <p>Las reservas vencen a las 48 horas. Cancela si ya no necesitas el libro.</p>
+      <div class="app-area">
+        <header id="topbar" class="topbar" hidden>
+          <div class="topbar__izquierda">
+            <button
+              id="menu-movil"
+              class="icono-boton"
+              type="button"
+              aria-label="Abrir menú"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="topbar__titulos">
+              <p id="topbar-etiqueta" class="topbar__etiqueta">Portal</p>
+              <h2 id="topbar-seccion" class="topbar__seccion">Catálogo</h2>
             </div>
-            <ul id="lista-reservas" class="lista-fichas"></ul>
-          </section>
+          </div>
+          <div class="topbar__derecha">
+            <a
+              id="topbar-ver-sitio"
+              class="boton boton--secundario boton--pequeno"
+              href="#catalogo"
+              hidden
+            >
+              Ver sitio
+            </a>
+            <span id="topbar-rol" class="badge badge--azul" hidden>Usuario</span>
+            <span class="topbar__fecha" id="topbar-fecha"></span>
+          </div>
+        </header>
 
-          <section class="panel panel--lista" aria-labelledby="titulo-prestamos">
-            <div class="panel__cabecera">
-              <h2 id="titulo-prestamos">Préstamos activos</h2>
-              <p>Puedes tener hasta 3 préstamos activos al mismo tiempo.</p>
-            </div>
-            <ul id="lista-prestamos" class="lista-fichas"></ul>
-          </section>
+        <main id="contenido" tabindex="-1">
+          <!-- ==================== CATÁLOGO ==================== -->
+          <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo" hidden>
+            <div class="pagina">
+              <header class="pagina__cabecera">
+                <div class="pagina__cabecera-texto">
+                  <p class="etiqueta">Catálogo bibliográfico</p>
+                  <h1 id="titulo-catalogo" tabindex="-1">Encuentra tu próxima lectura</h1>
+                  <p class="pagina__intro">
+                    Busca por título, filtra por categoría y reserva en línea. Las reservas
+                    duran 48 horas; los préstamos, 14 días.
+                  </p>
+                </div>
+                <div id="catalogo-acciones" class="pagina__acciones">
+                  <button
+                    class="boton boton--secundario"
+                    type="button"
+                    data-abrir-acceso="login"
+                  >
+                    Iniciar sesión
+                  </button>
+                  <button
+                    class="boton boton--primario"
+                    type="button"
+                    data-abrir-acceso="registro"
+                  >
+                    Crear cuenta
+                  </button>
+                </div>
+              </header>
 
-          <section class="panel panel--lista" aria-labelledby="titulo-historial">
-            <div class="panel__cabecera">
-              <h2 id="titulo-historial">Historial de préstamos</h2>
-              <p>Préstamos ya devueltos.</p>
-            </div>
-            <ul id="lista-historial" class="lista-fichas"></ul>
-          </section>
-        </div>
-      </section>
+              <form
+                id="form-busqueda"
+                class="buscador"
+                role="search"
+                aria-label="Buscar libros"
+              >
+                <div class="buscador__campo buscador__campo--grande">
+                  <label for="busqueda">Buscar por título</label>
+                  <input
+                    id="busqueda"
+                    name="q"
+                    type="search"
+                    autocomplete="off"
+                    placeholder="Ej. Cien años de soledad"
+                  />
+                </div>
 
-      <!-- ==================== ADMINISTRACIÓN ==================== -->
-      <section id="vista-admin" class="vista" aria-labelledby="titulo-admin" hidden>
-        <div class="contenedor">
-          <header class="seccion__cabecera">
-            <p class="etiqueta">Administración</p>
-            <h1 id="titulo-admin" tabindex="-1">Panel de administración</h1>
-            <p class="seccion__intro">
-              Gestiona el catálogo, las cuentas, la importación de libros y el resumen de
-              actividad de la biblioteca.
-            </p>
-          </header>
+                <div class="buscador__campo">
+                  <label for="filtro-categoria">Categoría</label>
+                  <select id="filtro-categoria" name="categoria">
+                    <option value="">Todas las categorías</option>
+                  </select>
+                </div>
 
-          <p
-            id="estado-admin"
-            class="estado"
-            role="status"
-            aria-live="polite"
-            tabindex="-1"
-          ></p>
+                <div class="buscador__check">
+                  <input id="solo-disponibles" name="disponible" type="checkbox" />
+                  <label for="solo-disponibles">Solo disponibles</label>
+                </div>
 
-          <section class="panel panel--lista" aria-labelledby="titulo-resumen-admin">
-            <div class="panel__cabecera panel__cabecera--acciones">
-              <div>
-                <h2 id="titulo-resumen-admin">Resumen</h2>
-                <p>Datos actualizados de la biblioteca y préstamos vencidos.</p>
+                <button type="submit" class="boton boton--primario">Buscar</button>
+              </form>
+
+              <div class="lista-cabecera">
+                <p
+                  id="estado-catalogo"
+                  class="estado"
+                  role="status"
+                  aria-live="polite"
+                  tabindex="-1"
+                ></p>
+                <p class="lista-cabecera__nota">Ordenado por título</p>
               </div>
-              <button id="admin-refrescar" class="boton boton--secundario" type="button">
-                Actualizar resumen
-              </button>
-            </div>
-            <dl id="admin-totales" class="metricas"></dl>
-            <div id="admin-vencidos" class="admin-vencidos"></div>
-          </section>
 
-          <section class="panel panel--lista" aria-labelledby="titulo-libros-admin">
-            <div class="panel__cabecera panel__cabecera--acciones">
-              <div>
-                <h2 id="titulo-libros-admin">Libros</h2>
-                <p>Crea, edita o elimina lógicamente libros del catálogo.</p>
-              </div>
-              <button id="admin-nuevo-libro" class="boton boton--primario" type="button">
-                Nuevo libro
-              </button>
-            </div>
+              <ul id="lista-libros" class="rejilla" aria-label="Libros encontrados"></ul>
 
-            <form id="admin-form-busqueda" class="buscador buscador--admin" role="search">
-              <div class="buscador__campo buscador__campo--grande">
-                <label for="admin-q">Buscar libro por título</label>
-                <input id="admin-q" name="q" type="search" autocomplete="off" />
-              </div>
-              <button type="submit" class="boton boton--secundario">Buscar</button>
-            </form>
-
-            <div class="tabla-contenedor">
-              <table class="tabla">
-                <caption class="visualmente-oculto">Listado de libros del catálogo</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Título</th>
-                    <th scope="col">Autor</th>
-                    <th scope="col">Categoría</th>
-                    <th scope="col" class="tabla__numero">Copias</th>
-                    <th scope="col">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-lista-libros"></tbody>
-              </table>
-            </div>
-
-            <nav class="paginacion" aria-label="Paginación de libros del panel" hidden id="admin-paginacion">
-              <button id="admin-pagina-anterior" class="boton boton--secundario" type="button">
-                Anterior
-              </button>
-              <span id="admin-pagina-info" class="paginacion__info">Página 1 de 1</span>
-              <button id="admin-pagina-siguiente" class="boton boton--secundario" type="button">
-                Siguiente
-              </button>
-            </nav>
-          </section>
-
-          <section class="panel panel--lista" aria-labelledby="titulo-usuarios-admin">
-            <div class="panel__cabecera panel__cabecera--acciones">
-              <div>
-                <h2 id="titulo-usuarios-admin">Usuarios</h2>
-                <p>Consulta y administra las cuentas registradas.</p>
-              </div>
-              <button id="admin-nuevo-usuario" class="boton boton--primario" type="button">
-                Nuevo usuario
-              </button>
-            </div>
-
-            <div class="tabla-contenedor">
-              <table class="tabla">
-                <caption class="visualmente-oculto">Listado de usuarios</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Nombre</th>
-                    <th scope="col">Correo electrónico</th>
-                    <th scope="col">Rol</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-lista-usuarios"></tbody>
-              </table>
+              <nav
+                id="paginacion"
+                class="paginacion"
+                aria-label="Paginación del catálogo"
+                hidden
+              >
+                <button id="pagina-anterior" class="boton boton--secundario" type="button">
+                  Anterior
+                </button>
+                <span id="pagina-info" class="paginacion__info">Página 1 de 1</span>
+                <button id="pagina-siguiente" class="boton boton--secundario" type="button">
+                  Siguiente
+                </button>
+              </nav>
             </div>
           </section>
 
-          <section class="panel panel--lista" aria-labelledby="titulo-importar">
-            <div class="panel__cabecera">
-              <h2 id="titulo-importar">Importar libros desde CSV</h2>
-              <p>
-                El archivo debe incluir las columnas isbn, titulo, autor_id, categoria_id y
-                copias_totales. Tamaño máximo: 5 MB.
-              </p>
-            </div>
-
-            <form id="form-importar" class="formulario formulario--fila">
-              <div class="campo">
-                <label for="archivo-csv">Archivo CSV</label>
-                <input
-                  id="archivo-csv"
-                  name="archivo"
-                  type="file"
-                  accept=".csv,text/csv"
-                  aria-describedby="archivo-csv-ayuda"
-                  required
-                />
-                <p id="archivo-csv-ayuda" class="ayuda">
-                  Se validan ISBN, UUID, copias y fechas antes de insertar por lotes.
+          <!-- ==================== ACCESO ==================== -->
+          <section id="vista-acceso" class="vista vista--acceso" aria-labelledby="titulo-acceso" hidden>
+            <div class="acceso">
+              <div class="acceso__presentacion">
+                <p class="etiqueta">Biblioteca Digital</p>
+                <h1 id="titulo-acceso" tabindex="-1">Accede a tu biblioteca</h1>
+                <p class="acceso__intro">
+                  Consulta el catálogo, reserva títulos y controla tus préstamos desde un
+                  único lugar. La misma cuenta te sirve para todo el sistema.
                 </p>
+
+                <ul class="lista-beneficios">
+                  <li>
+                    <span class="lista-beneficios__icono" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Catálogo completo</strong>
+                      <p>Busca por título, autor o categoría y revisa la disponibilidad.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="lista-beneficios__icono" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Reservas y préstamos</strong>
+                      <p>Reserva en línea y devuelve tus préstamos desde tu cuenta.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="lista-beneficios__icono" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Acceso con Google o correo</strong>
+                      <p>Elige el método que prefieras. Tu cuenta queda lista al instante.</p>
+                    </div>
+                  </li>
+                </ul>
+
+                <p class="acceso__nota">Proyecto académico · Los Cachimbos de IDAT</p>
               </div>
-              <button id="importar-enviar" class="boton boton--primario" type="submit">
-                Importar CSV
-              </button>
-            </form>
 
-            <div id="admin-resultado-importacion" class="resultado-importacion" aria-live="polite"></div>
+              <div class="acceso__tarjeta panel">
+                <div class="tabs" role="tablist" aria-label="Acceso a la biblioteca">
+                  <button
+                    id="tab-login"
+                    class="tab tab--activo"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="panel-login"
+                    data-pestana="login"
+                  >
+                    Iniciar sesión
+                  </button>
+                  <button
+                    id="tab-registro"
+                    class="tab"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-registro"
+                    data-pestana="registro"
+                  >
+                    Crear cuenta
+                  </button>
+                </div>
+
+                <div
+                  id="panel-login"
+                  class="panel-pestana"
+                  role="tabpanel"
+                  aria-labelledby="tab-login"
+                >
+                  <header class="panel-pestana__cabecera">
+                    <h2>Bienvenido de nuevo</h2>
+                    <p>Introduce tu correo y contraseña para continuar.</p>
+                  </header>
+
+                  <form id="form-login" class="formulario">
+                    <div class="campo">
+                      <label for="login-email">Correo electrónico</label>
+                      <input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        autocomplete="username"
+                        placeholder="nombre@correo.com"
+                        required
+                      />
+                    </div>
+
+                    <div class="campo">
+                      <label for="login-password">Contraseña</label>
+                      <input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Tu contraseña"
+                        required
+                      />
+                    </div>
+
+                    <p id="error-login" class="mensaje-error" role="alert" hidden></p>
+
+                    <button
+                      id="login-submit"
+                      class="boton boton--primario boton--bloque"
+                      type="submit"
+                    >
+                      Entrar
+                    </button>
+                  </form>
+
+                  <p class="acceso__cambio">
+                    ¿Aún no tienes cuenta?
+                    <button class="enlace-boton" type="button" data-pestana="registro">
+                      Crear una cuenta
+                    </button>
+                  </p>
+                </div>
+
+                <div
+                  id="panel-registro"
+                  class="panel-pestana"
+                  role="tabpanel"
+                  aria-labelledby="tab-registro"
+                  hidden
+                >
+                  <header class="panel-pestana__cabecera">
+                    <h2>Crea tu cuenta</h2>
+                    <p>Regístrate para reservar libros y consultar tus préstamos.</p>
+                  </header>
+
+                  <form id="form-registro" class="formulario">
+                    <div class="campo">
+                      <label for="registro-nombre">Nombre completo</label>
+                      <input
+                        id="registro-nombre"
+                        name="nombre"
+                        type="text"
+                        autocomplete="name"
+                        maxlength="200"
+                        placeholder="Nombre y apellidos"
+                        required
+                      />
+                    </div>
+
+                    <div class="campo">
+                      <label for="registro-email">Correo electrónico</label>
+                      <input
+                        id="registro-email"
+                        name="email"
+                        type="email"
+                        autocomplete="email"
+                        maxlength="255"
+                        placeholder="nombre@correo.com"
+                        required
+                      />
+                    </div>
+
+                    <div class="campo">
+                      <label for="registro-password">Contraseña</label>
+                      <input
+                        id="registro-password"
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="6"
+                        aria-describedby="registro-password-ayuda"
+                        placeholder="Mínimo 6 caracteres"
+                        required
+                      />
+                      <p id="registro-password-ayuda" class="ayuda">
+                        Mínimo 6 caracteres.
+                      </p>
+                    </div>
+
+                    <div class="campo">
+                      <label for="registro-password2">Repite la contraseña</label>
+                      <input
+                        id="registro-password2"
+                        name="password2"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="6"
+                        placeholder="Repite la contraseña"
+                        required
+                      />
+                    </div>
+
+                    <p id="error-registro" class="mensaje-error" role="alert" hidden></p>
+
+                    <button
+                      id="registro-submit"
+                      class="boton boton--primario boton--bloque"
+                      type="submit"
+                    >
+                      Crear cuenta
+                    </button>
+                  </form>
+
+                  <div class="acceso__separador"><span>o regístrate con</span></div>
+                  <div id="google-button-container" class="acceso__google"></div>
+                  <p
+                    id="aviso-google"
+                    class="ayuda acceso__aviso-google"
+                    role="status"
+                    hidden
+                  ></p>
+                  <p id="error-google" class="mensaje-error" role="alert" hidden></p>
+
+                  <p class="acceso__cambio">
+                    ¿Ya tienes cuenta?
+                    <button class="enlace-boton" type="button" data-pestana="login">
+                      Inicia sesión
+                    </button>
+                  </p>
+                </div>
+              </div>
+            </div>
           </section>
-        </div>
-      </section>
-    </main>
 
-    <footer class="pie">
-      <div class="contenedor">
-        <p>La Gran Biblioteca de Alejandría · Proyecto académico de gestión de biblioteca.</p>
+          <!-- ==================== MIS RESERVAS Y PRÉSTAMOS ==================== -->
+          <section id="vista-cuenta" class="vista" aria-labelledby="titulo-cuenta" hidden>
+            <div class="pagina">
+              <header class="pagina__cabecera">
+                <div class="pagina__cabecera-texto">
+                  <p class="etiqueta">Mi actividad</p>
+                  <h1 id="titulo-cuenta" tabindex="-1">Mis préstamos</h1>
+                  <p class="pagina__intro">
+                    Cuando retiras una reserva, se convierte en un préstamo de 14 días.
+                    Devuélvelo desde esta misma página.
+                  </p>
+                </div>
+              </header>
+
+              <div class="kpi-grid kpi-grid--tres">
+                <article class="kpi">
+                  <p class="kpi__etiqueta">Reservas activas</p>
+                  <p class="kpi__valor" id="cuenta-total-reservas">0</p>
+                  <p class="kpi__detalle">Vencen a las 48 horas</p>
+                </article>
+                <article class="kpi">
+                  <p class="kpi__etiqueta">Préstamos activos</p>
+                  <p class="kpi__valor" id="cuenta-total-prestamos">0</p>
+                  <p class="kpi__detalle">Máximo 3 al mismo tiempo</p>
+                </article>
+                <article class="kpi">
+                  <p class="kpi__etiqueta">Historial</p>
+                  <p class="kpi__valor" id="cuenta-total-historial">0</p>
+                  <p class="kpi__detalle">Préstamos ya devueltos</p>
+                </article>
+              </div>
+
+              <p
+                id="estado-cuenta"
+                class="estado"
+                role="status"
+                aria-live="polite"
+                tabindex="-1"
+              ></p>
+
+              <div class="cuenta__rejilla">
+                <section class="panel panel--lista" aria-labelledby="titulo-reservas">
+                  <div class="panel__cabecera">
+                    <div>
+                      <h2 id="titulo-reservas">Reservas activas</h2>
+                      <p>Las reservas vencen a las 48 horas. Cancela si ya no necesitas el libro.</p>
+                    </div>
+                  </div>
+                  <ul id="lista-reservas" class="lista-fichas"></ul>
+                </section>
+
+                <section class="panel panel--lista" aria-labelledby="titulo-prestamos">
+                  <div class="panel__cabecera">
+                    <div>
+                      <h2 id="titulo-prestamos">Préstamos activos</h2>
+                      <p>Puedes tener hasta 3 préstamos activos al mismo tiempo.</p>
+                    </div>
+                  </div>
+                  <ul id="lista-prestamos" class="lista-fichas"></ul>
+                </section>
+              </div>
+
+              <section class="panel panel--lista" aria-labelledby="titulo-historial">
+                <div class="panel__cabecera">
+                  <div>
+                    <h2 id="titulo-historial">Historial de préstamos</h2>
+                    <p>Préstamos ya devueltos.</p>
+                  </div>
+                </div>
+                <ul id="lista-historial" class="lista-fichas"></ul>
+              </section>
+            </div>
+          </section>
+
+          <!-- ==================== ADMINISTRACIÓN ==================== -->
+          <section id="vista-admin" class="vista vista--admin" aria-labelledby="titulo-admin" hidden>
+            <div class="pagina">
+              <header class="pagina__cabecera pagina__cabecera--admin">
+                <div class="pagina__cabecera-texto">
+                  <p class="etiqueta">Administración</p>
+                  <h1 id="titulo-admin" tabindex="-1">Resumen general</h1>
+                  <p id="admin-subtitulo" class="pagina__intro">
+                    Indicadores generales de la biblioteca y accesos rápidos.
+                  </p>
+                </div>
+                <div class="pagina__acciones">
+                  <span id="admin-generado-en" class="texto-secundario"></span>
+                  <button id="admin-refrescar" class="boton boton--secundario" type="button">
+                    Actualizar datos
+                  </button>
+                </div>
+              </header>
+
+              <p
+                id="estado-admin"
+                class="estado"
+                role="status"
+                aria-live="polite"
+                tabindex="-1"
+              ></p>
+
+              <section id="admin-panel-resumen" class="admin-panel" data-panel="resumen">
+                <div class="kpi-grid admin-kpis" id="admin-totales"></div>
+
+                <div class="rejilla-dos">
+                  <section class="panel" aria-labelledby="titulo-accesos-rapidos">
+                    <div class="panel__cabecera">
+                      <div>
+                        <h2 id="titulo-accesos-rapidos">Accesos rápidos</h2>
+                        <p>Las tareas más frecuentes del panel.</p>
+                      </div>
+                    </div>
+                    <div class="acciones-rapidas">
+                      <a class="accion-rapida" href="#admin/libros">
+                        <span class="accion-rapida__numero">01</span>
+                        <span class="accion-rapida__texto">
+                          <strong>Gestionar libros</strong>
+                          <small>Crear, editar o dar de baja títulos.</small>
+                        </span>
+                      </a>
+                      <a class="accion-rapida" href="#admin/usuarios">
+                        <span class="accion-rapida__numero">02</span>
+                        <span class="accion-rapida__texto">
+                          <strong>Revisar usuarios</strong>
+                          <small>Roles, estado y datos de contacto.</small>
+                        </span>
+                      </a>
+                      <a class="accion-rapida" href="#admin/importar">
+                        <span class="accion-rapida__numero">03</span>
+                        <span class="accion-rapida__texto">
+                          <strong>Importar catálogo</strong>
+                          <small>Carga masiva desde un archivo CSV.</small>
+                        </span>
+                      </a>
+                      <a class="accion-rapida" href="#admin/reportes">
+                        <span class="accion-rapida__numero">04</span>
+                        <span class="accion-rapida__texto">
+                          <strong>Consultar reportes</strong>
+                          <small>Préstamos vencidos y estado general.</small>
+                        </span>
+                      </a>
+                    </div>
+                  </section>
+
+                  <section class="panel" aria-labelledby="titulo-flujo">
+                    <div class="panel__cabecera">
+                      <div>
+                        <h2 id="titulo-flujo">Flujo de trabajo</h2>
+                        <p>Pasos recomendados antes de presentar el sistema.</p>
+                      </div>
+                    </div>
+                    <ol class="pasos">
+                      <li>
+                        <span class="pasos__numero">1</span>
+                        <div>
+                          <strong>Revisa las métricas</strong>
+                          <p>Confirma libros, copias, usuarios y préstamos activos.</p>
+                        </div>
+                      </li>
+                      <li>
+                        <span class="pasos__numero">2</span>
+                        <div>
+                          <strong>Actualiza el catálogo</strong>
+                          <p>Usa el CRUD o la importación CSV para mantener los títulos.</p>
+                        </div>
+                      </li>
+                      <li>
+                        <span class="pasos__numero">3</span>
+                        <div>
+                          <strong>Controla los vencidos</strong>
+                          <p>Revisa los préstamos vencidos y contacta a los usuarios.</p>
+                        </div>
+                      </li>
+                    </ol>
+                  </section>
+                </div>
+              </section>
+
+              <section id="admin-panel-libros" class="admin-panel" data-panel="libros" hidden>
+                <section class="panel panel--lista" aria-labelledby="titulo-libros-admin">
+                  <div class="panel__cabecera panel__cabecera--acciones">
+                    <div>
+                      <h2 id="titulo-libros-admin">Libros</h2>
+                      <p>Crea, edita o elimina lógicamente libros del catálogo.</p>
+                    </div>
+                    <button id="admin-nuevo-libro" class="boton boton--primario" type="button">
+                      Nuevo libro
+                    </button>
+                  </div>
+
+                  <form id="admin-form-busqueda" class="buscador buscador--admin" role="search">
+                    <div class="buscador__campo buscador__campo--grande">
+                      <label for="admin-q">Buscar libro por título</label>
+                      <input id="admin-q" name="q" type="search" autocomplete="off" />
+                    </div>
+                    <button type="submit" class="boton boton--secundario">Buscar</button>
+                  </form>
+
+                  <div class="tabla-contenedor">
+                    <table class="tabla">
+                      <caption class="visualmente-oculto">Listado de libros del catálogo</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Título</th>
+                          <th scope="col">Autor</th>
+                          <th scope="col">Categoría</th>
+                          <th scope="col" class="tabla__numero">Copias</th>
+                          <th scope="col">Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-lista-libros"></tbody>
+                    </table>
+                  </div>
+
+                  <nav
+                    class="paginacion"
+                    aria-label="Paginación de libros del panel"
+                    hidden
+                    id="admin-paginacion"
+                  >
+                    <button
+                      id="admin-pagina-anterior"
+                      class="boton boton--secundario"
+                      type="button"
+                    >
+                      Anterior
+                    </button>
+                    <span id="admin-pagina-info" class="paginacion__info">Página 1 de 1</span>
+                    <button
+                      id="admin-pagina-siguiente"
+                      class="boton boton--secundario"
+                      type="button"
+                    >
+                      Siguiente
+                    </button>
+                  </nav>
+                </section>
+              </section>
+
+              <section id="admin-panel-usuarios" class="admin-panel" data-panel="usuarios" hidden>
+                <section class="panel panel--lista" aria-labelledby="titulo-usuarios-admin">
+                  <div class="panel__cabecera panel__cabecera--acciones">
+                    <div>
+                      <h2 id="titulo-usuarios-admin">Usuarios</h2>
+                      <p>Consulta y administra las cuentas registradas.</p>
+                    </div>
+                    <button id="admin-nuevo-usuario" class="boton boton--primario" type="button">
+                      Nuevo usuario
+                    </button>
+                  </div>
+
+                  <div class="tabla-contenedor">
+                    <table class="tabla">
+                      <caption class="visualmente-oculto">Listado de usuarios</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Nombre</th>
+                          <th scope="col">Correo electrónico</th>
+                          <th scope="col">Rol</th>
+                          <th scope="col">Estado</th>
+                          <th scope="col">Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-lista-usuarios"></tbody>
+                    </table>
+                  </div>
+                </section>
+              </section>
+
+              <section id="admin-panel-importar" class="admin-panel" data-panel="importar" hidden>
+                <div class="rejilla-dos rejilla-dos--importar">
+                  <section class="panel" aria-labelledby="titulo-importar">
+                    <div class="panel__cabecera">
+                      <div>
+                        <h2 id="titulo-importar">Importar libros desde CSV</h2>
+                        <p>
+                          El archivo debe incluir las columnas isbn, titulo, autor_id,
+                          categoria_id y copias_totales. Tamaño máximo: 5 MB.
+                        </p>
+                      </div>
+                    </div>
+
+                    <form id="form-importar" class="formulario">
+                      <div class="campo">
+                        <label for="archivo-csv">Archivo CSV</label>
+                        <input
+                          id="archivo-csv"
+                          name="archivo"
+                          type="file"
+                          accept=".csv,text/csv"
+                          aria-describedby="archivo-csv-ayuda"
+                          required
+                        />
+                        <p id="archivo-csv-ayuda" class="ayuda">
+                          Se validan ISBN, UUID, copias y fechas antes de insertar por lotes.
+                        </p>
+                      </div>
+                      <button id="importar-enviar" class="boton boton--primario" type="submit">
+                        Importar CSV
+                      </button>
+                    </form>
+
+                    <div
+                      id="admin-resultado-importacion"
+                      class="resultado-importacion"
+                      aria-live="polite"
+                    ></div>
+                  </section>
+
+                  <section class="panel" aria-labelledby="titulo-requisitos-csv">
+                    <div class="panel__cabecera">
+                      <div>
+                        <h2 id="titulo-requisitos-csv">Antes de importar</h2>
+                        <p>Comprueba el formato para evitar filas rechazadas.</p>
+                      </div>
+                    </div>
+                    <ul class="lista-requisitos">
+                      <li>La primera fila debe contener los encabezados esperados.</li>
+                      <li>Cada autor y categoría debe existir previamente en el sistema.</li>
+                      <li>Los ISBN deben ser válidos y no estar duplicados.</li>
+                      <li>Las copias disponibles no pueden superar las copias totales.</li>
+                    </ul>
+                  </section>
+                </div>
+              </section>
+
+              <section id="admin-panel-reportes" class="admin-panel" data-panel="reportes" hidden>
+                <section class="panel panel--lista" aria-labelledby="titulo-reportes">
+                  <div class="panel__cabecera">
+                    <div>
+                      <h2 id="titulo-reportes">Préstamos vencidos</h2>
+                      <p>
+                        Este reporte se actualiza con el botón «Actualizar datos» del
+                        encabezado. Los préstamos vencidos no bloquean la cuenta, pero deben
+                        regularizarse.
+                      </p>
+                    </div>
+                  </div>
+                  <div id="admin-vencidos" class="admin-vencidos"></div>
+                </section>
+              </section>
+            </div>
+          </section>
+        </main>
+
+        <footer class="pie">
+          <div class="pie__interior">
+            <p>Biblioteca Digital · Los Cachimbos de IDAT · Proyecto académico.</p>
+            <p class="pie__detalle">Gestión de catálogo, reservas y préstamos.</p>
+          </div>
+        </footer>
       </div>
-    </footer>
+    </div>
 
+    <!-- Música de fondo: se conserva por decisión del proyecto. -->
     <audio id="audio-fondo" autoplay loop preload="auto" aria-hidden="true" hidden>
       <source
         src="/audio/Toad%20Sinatra%20%20My%20Way%20No%20AI%20No%20practice%20SINGLE%20take.mp3"
@@ -451,7 +990,10 @@
     <dialog id="dialogo-detalle" class="dialogo" aria-labelledby="detalle-titulo">
       <div class="dialogo__contenido">
         <div class="dialogo__cabecera">
-          <h2 id="detalle-titulo">Detalle del libro</h2>
+          <div>
+            <p class="etiqueta">Ficha bibliográfica</p>
+            <h2 id="detalle-titulo">Detalle del libro</h2>
+          </div>
           <button
             id="detalle-cerrar"
             class="dialogo__cerrar"
@@ -522,7 +1064,10 @@
     <dialog id="dialogo-libro" class="dialogo dialogo--ancho" aria-labelledby="titulo-dialogo-libro">
       <form id="form-libro" class="dialogo__contenido">
         <div class="dialogo__cabecera">
-          <h2 id="titulo-dialogo-libro">Nuevo libro</h2>
+          <div>
+            <p class="etiqueta">Catálogo</p>
+            <h2 id="titulo-dialogo-libro">Nuevo libro</h2>
+          </div>
           <button
             id="libro-cerrar"
             class="dialogo__cerrar"
@@ -568,7 +1113,14 @@
 
           <div class="campo">
             <label for="libro-anio">Año de publicación</label>
-            <input id="libro-anio" name="anio_publicacion" type="number" min="1000" max="3000" step="1" />
+            <input
+              id="libro-anio"
+              name="anio_publicacion"
+              type="number"
+              min="1000"
+              max="3000"
+              step="1"
+            />
           </div>
 
           <div class="campo">
@@ -578,7 +1130,14 @@
 
           <div class="campo">
             <label for="libro-copias-totales">Copias totales</label>
-            <input id="libro-copias-totales" name="copias_totales" type="number" min="1" step="1" required />
+            <input
+              id="libro-copias-totales"
+              name="copias_totales"
+              type="number"
+              min="1"
+              step="1"
+              required
+            />
           </div>
 
           <div class="campo">
@@ -612,8 +1171,12 @@
         <p id="error-libro" class="mensaje-error" role="alert" hidden></p>
 
         <div class="dialogo__acciones">
-          <button id="libro-cancelar" class="boton boton--secundario" type="button">Cancelar</button>
-          <button id="libro-guardar" class="boton boton--primario" type="submit">Guardar libro</button>
+          <button id="libro-cancelar" class="boton boton--secundario" type="button">
+            Cancelar
+          </button>
+          <button id="libro-guardar" class="boton boton--primario" type="submit">
+            Guardar libro
+          </button>
         </div>
       </form>
     </dialog>
@@ -622,7 +1185,10 @@
     <dialog id="dialogo-usuario" class="dialogo" aria-labelledby="titulo-dialogo-usuario">
       <form id="form-usuario" class="dialogo__contenido">
         <div class="dialogo__cabecera">
-          <h2 id="titulo-dialogo-usuario">Nuevo usuario</h2>
+          <div>
+            <p class="etiqueta">Usuarios</p>
+            <h2 id="titulo-dialogo-usuario">Nuevo usuario</h2>
+          </div>
           <button
             id="usuario-cerrar"
             class="dialogo__cerrar"
@@ -676,8 +1242,12 @@
         <p id="error-usuario" class="mensaje-error" role="alert" hidden></p>
 
         <div class="dialogo__acciones">
-          <button id="usuario-cancelar" class="boton boton--secundario" type="button">Cancelar</button>
-          <button id="usuario-guardar" class="boton boton--primario" type="submit">Guardar usuario</button>
+          <button id="usuario-cancelar" class="boton boton--secundario" type="button">
+            Cancelar
+          </button>
+          <button id="usuario-guardar" class="boton boton--primario" type="submit">
+            Guardar usuario
+          </button>
         </div>
       </form>
     </dialog>

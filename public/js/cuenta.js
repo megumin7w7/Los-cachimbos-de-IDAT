@@ -18,7 +18,18 @@ function obtenerElementos() {
     reservas: document.getElementById('lista-reservas'),
     prestamos: document.getElementById('lista-prestamos'),
     historial: document.getElementById('lista-historial'),
+    totalReservas: document.getElementById('cuenta-total-reservas'),
+    totalPrestamos: document.getElementById('cuenta-total-prestamos'),
+    totalHistorial: document.getElementById('cuenta-total-historial'),
   };
+}
+
+function actualizarResumen(reservas, prestamos, historial) {
+  const el = obtenerElementos();
+  const activas = reservas.filter((reserva) => reserva.estado === 'activa').length;
+  if (el.totalReservas) el.totalReservas.textContent = String(activas);
+  if (el.totalPrestamos) el.totalPrestamos.textContent = String(prestamos.length);
+  if (el.totalHistorial) el.totalHistorial.textContent = String(historial.length);
 }
 
 function anunciar(mensaje) {
@@ -230,9 +241,14 @@ export async function cargarCuenta() {
       api.historial(),
     ]);
 
-    renderizarReservas(reservas?.datos || []);
-    renderizarPrestamos(prestamos?.datos || []);
-    renderizarHistorial(historial?.datos || []);
+    const listaReservas = reservas?.datos || [];
+    const listaPrestamos = prestamos?.datos || [];
+    const listaHistorial = historial?.datos || [];
+
+    actualizarResumen(listaReservas, listaPrestamos, listaHistorial);
+    renderizarReservas(listaReservas);
+    renderizarPrestamos(listaPrestamos);
+    renderizarHistorial(listaHistorial);
     anunciar('Información actualizada.');
   } catch (error) {
     if (error instanceof ErrorApi && error.estado === 401) return;

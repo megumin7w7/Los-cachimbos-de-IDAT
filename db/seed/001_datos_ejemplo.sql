@@ -51,7 +51,7 @@ ON CONFLICT (nombre) DO NOTHING;
 -- Usuarios (5, 1 admin)
 -- Las contraseñas se hashean con bcrypt usando db/seed/generar_seed.mjs
 INSERT INTO usuarios (nombre, email, password_hash, rol, activo) VALUES
-  ('Administrador Sistema', 'admin@biblioteca.com', '$2a$10$/uPWsOk9GrCr/swuaq9pFuIdZJErw93FsYairQlzjNtQBdH89INbu', 'admin', true),
+  ('Administrador Sistema', 'admin@biblioteca.com', '$2a$10$3GMy/B8UWb8zAtLzhP1Fue6OnVIeiHX3XGZ2SRM.JBuLIjt8x2.oy', 'admin', true),
   ('Usuario Ejemplo 1', 'usuario1@biblioteca.com', '$2a$10$4Nh6cyZtMDJfvqpA9G3EPumiaF6Fr4lZisQKaw75P5q08zOX4YU7K', 'usuario', true),
   ('Usuario Ejemplo 2', 'usuario2@biblioteca.com', '$2a$10$4Nh6cyZtMDJfvqpA9G3EPumiaF6Fr4lZisQKaw75P5q08zOX4YU7K', 'usuario', true),
   ('Usuario Ejemplo 3', 'usuario3@biblioteca.com', '$2a$10$4Nh6cyZtMDJfvqpA9G3EPumiaF6Fr4lZisQKaw75P5q08zOX4YU7K', 'usuario', true),
