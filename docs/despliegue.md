@@ -155,11 +155,13 @@ Copia la salida directamente al panel de Vercel. No la guardes en el repositorio
 ### 3.2.1 Acceso con Google
 
 1. En [Google Auth Platform](https://console.developers.google.com/auth/clients), crea un cliente OAuth de tipo **Web application**.
-2. En **Authorized JavaScript origins**, agrega el origen exacto de producción, por ejemplo `https://los-cachimbos-de-idat.vercel.app`. Agrega también los orígenes que realmente usarás para Preview o desarrollo. Esta integración usa una ventana emergente, así que no requiere una URL de redirección.
+2. En **Authorized JavaScript origins**, agrega el origen exacto de producción; en este proyecto es `https://biblioteca-two-jade.vercel.app`. Agrega también los orígenes que realmente usarás para Preview o desarrollo. Esta integración usa una ventana emergente, así que no requiere una URL de redirección.
 3. Configura la pantalla de consentimiento y publica la aplicación o agrega las cuentas de prueba necesarias mientras esté en modo de pruebas.
 4. Ejecuta el contenido de `db/migrations/002_google_auth.sql` en el SQL Editor del proyecto Supabase. En una base nueva, `node db/aplicar.js` ejecuta también esta migración.
 5. En Vercel, agrega `GOOGLE_CLIENT_ID` a **Production** (y a **Preview** si se usa), con el ID del cliente Web. No agregues el secreto de cliente: el backend valida el ID token con la biblioteca oficial de Google.
 6. Despliega de nuevo. La página de inicio mostrará primero el registro; el catálogo continuará accesible desde la navegación. La configuración faltante se indica en la pantalla de acceso.
+
+Si la consola del navegador muestra `[GSI_LOGGER]: The given origin is not allowed for the given client ID`, el origen aún no está guardado en el cliente OAuth o Google todavía no propagó el cambio. El botón puede verse igual, pero el acceso no funcionará hasta autorizar el origen exacto.
 
 La migración es aditiva. Para verificarla en Supabase:
 

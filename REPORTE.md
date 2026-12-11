@@ -204,3 +204,22 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Interfaz | `<audio>` oculto, en bucle y sin controles visibles | PASS (revisión estática) |
 | Reproducción | Intenta reproducir al cargar y reintenta ante la primera interacción tras el rechazo esperado `NotAllowedError` | PASS (revisión estática) |
 | Despliegue | Pendiente desplegar y probar; el navegador puede exigir una interacción antes de permitir sonido | PENDIENTE |
+
+## Rediseño SaaS y publicación en producción — 2026-12-11
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Interfaz única por rol | `public/index.html` usa un solo documento con layouts invitado, usuario y admin; el portal de usuario conserva la cabecera clara y la consola admin usa sidebar azul oscuro | PASS |
+| Rutas y guardias | Rutas `#catalogo`, `#cuenta`, `#acceso` y `#admin/*`; un usuario normal no accede a administración y un admin no ve el portal de usuario | PASS |
+| Registro por correo | En navegador local, una cuenta nueva entró directamente al portal de usuario con rol `usuario` y sesión activa | PASS |
+| Credenciales admin | `admin@biblioteca.com` / `12345678`: hash bcrypt actualizado en Supabase, `bcrypt.compare` devolvió `true`, login de producción HTTP 200 y la contraseña anterior devolvió 401 | PASS |
+| Pruebas de integración | `npm test -- --runInBand` contra PostgreSQL local desechable en `127.0.0.1:55433`: 13 suites, 126 pruebas, 0 fallos, 30.272 s | PASS |
+| Verificación estática | `node --check` de todos los módulos, 164 IDs únicos, 138 referencias `getElementById` resueltas y `git diff --check` sin errores | PASS |
+| Responsive | Edge headless a 390 × 844: sin desbordamiento horizontal; sidebar fuera de lienzo y menú operativo en usuario y admin | PASS |
+| Despliegue | `https://biblioteca-two-jade.vercel.app` sirve el HTML nuevo con `estilo.css?v=roles-2`; salud 200 y catálogo, login admin/usuario, cuenta y los cuatro paneles admin verificados en navegador | PASS |
+| Google Client ID | Variable presente en Vercel Production y Preview; `/api/auth/google/config` responde `configurada: true` con un cliente de 72 caracteres | PASS |
+| Origen autorizado de Google | El navegador de producción muestra `[GSI_LOGGER]: The given origin is not allowed for the given client ID`; falta agregar `https://biblioteca-two-jade.vercel.app` en Google Cloud | BLOQUEADO (acción del usuario) |
+| Escrituras en producción | No se ejecutó el smoke transaccional para respetar la regla de probar solo con PostgreSQL local desechable; toda la comprobación de producción fue de solo lectura | PASS (alcance) |
+| Archivos locales | `.vercelignore` excluye del despliegue el RAR, ZIP, DOCX y la carpeta local de audio; el MP3 del sitio sí se publica | PASS |
+
+El rediseño y el despliegue quedan cerrados salvo el origen autorizado de Google. Una vez guardado en Google Cloud, el cambio puede tardar unos minutos en propagarse; después hay que recargar la pantalla de registro y confirmar que el error `GSI_LOGGER` desaparece.
