@@ -1,4 +1,4 @@
-import { api, ErrorApi, haySesion } from './api.js';
+import { api, ErrorApi, haySesion, obtenerUsuario } from './api.js';
 import {
   claseDisponibilidad,
   confirmar,
@@ -17,7 +17,14 @@ let libroDetalle = null;
 let controladorActual = null;
 let temporizadorBusqueda = null;
 let categoriasCargadas = false;
+let categoriasSinAdultos = null;
 let reservando = false;
+
+// El catálogo público muestra la categoría para adultos, salvo que la sesión
+// activa sea la del administrador.
+function excluirCategoriaAdultos() {
+  return obtenerUsuario()?.rol === 'admin';
+}
 
 const estado = {
   q: '',
@@ -59,11 +66,18 @@ function anunciarEstado(mensaje) {
 }
 
 async function cargarCategorias() {
-  if (categoriasCargadas) return;
+  const excluirAdultos = excluirCategoriaAdultos();
+  if (categoriasCargadas && categoriasSinAdultos === excluirAdultos) return;
+  if (categoriasCargadas && categoriasSinAdultos !== excluirAdultos) {
+    estado.categoria = '';
+    estado.pagina = 1;
+  }
   const { categoria } = obtenerElementos();
   if (!categoria) return;
   try {
-    const respuesta = await api.categorias();
+    const respuesta = await api.categorias(
+      excluirAdultos ? { excluirAdultos: 'true' } : {}
+    );
     const categorias = respuesta?.datos || [];
     const opcionTodas = crear('option', { texto: 'Todas las categorías', atributos: { value: '' } });
     categoria.replaceChildren(opcionTodas);
@@ -71,6 +85,7 @@ async function cargarCategorias() {
       categoria.append(crear('option', { texto: item.nombre, atributos: { value: item.id } }));
     }
     categoriasCargadas = true;
+    categoriasSinAdultos = excluirAdultos;
   } catch {
     // El catálogo sigue funcionando aunque falle el filtro de categorías.
     mostrarError('No se pudieron cargar las categorías.');
@@ -235,6 +250,7 @@ async function cargarLibros() {
         pagina: estado.pagina,
         limite: LIMITE,
         orden: 'titulo',
+        ...(excluirCategoriaAdultos() ? { excluirAdultos: 'true' } : {}),
       },
       controlador.signal
     );
@@ -397,5 +413,7 @@ export function inicializarCatalogo() {
 }
 
 export function refrescarCatalogo() {
-  if (inicializado) cargarLibros();
+  if (!inicializado) return;
+  cargarCategorias();
+  cargarLibros();
 }

@@ -1,17 +1,32 @@
 import { pool } from '../db/pool.js';
+import { CONDICION_CATEGORIA_ADULTA } from '../utils/categorias.js';
+
+// Los reportes son exclusivos del panel administrativo, por lo que omiten
+// siempre los libros de la categoría para adultos y sus movimientos.
+const condicionLibroNoAdulto = (alias = 'l') =>
+  `${alias}.categoria_id NOT IN (SELECT id FROM categorias WHERE ${CONDICION_CATEGORIA_ADULTA})`;
 
 export const reporteRepository = {
   async totales() {
     const resultado = await pool.query(`
       SELECT
-        (SELECT COUNT(*)::int FROM libros WHERE activo = true) AS libros_activos,
-        (SELECT COALESCE(SUM(copias_totales), 0)::int FROM libros WHERE activo = true) AS copias_totales,
-        (SELECT COALESCE(SUM(copias_disponibles), 0)::int FROM libros WHERE activo = true) AS copias_disponibles,
+        (SELECT COUNT(*)::int FROM libros l
+          WHERE l.activo = true AND ${condicionLibroNoAdulto()}) AS libros_activos,
+        (SELECT COALESCE(SUM(l.copias_totales), 0)::int FROM libros l
+          WHERE l.activo = true AND ${condicionLibroNoAdulto()}) AS copias_totales,
+        (SELECT COALESCE(SUM(l.copias_disponibles), 0)::int FROM libros l
+          WHERE l.activo = true AND ${condicionLibroNoAdulto()}) AS copias_disponibles,
         (SELECT COUNT(*)::int FROM usuarios WHERE activo = true) AS usuarios_activos,
-        (SELECT COUNT(*)::int FROM reservas WHERE estado = 'activa') AS reservas_activas,
-        (SELECT COUNT(*)::int FROM prestamos WHERE estado = 'activo') AS prestamos_activos,
-        (SELECT COUNT(*)::int FROM prestamos
-          WHERE estado = 'activo' AND fecha_vencimiento < CURRENT_DATE) AS prestamos_vencidos
+        (SELECT COUNT(*)::int FROM reservas r
+          JOIN libros l ON l.id = r.libro_id
+          WHERE r.estado = 'activa' AND ${condicionLibroNoAdulto()}) AS reservas_activas,
+        (SELECT COUNT(*)::int FROM prestamos p
+          JOIN libros l ON l.id = p.libro_id
+          WHERE p.estado = 'activo' AND ${condicionLibroNoAdulto()}) AS prestamos_activos,
+        (SELECT COUNT(*)::int FROM prestamos p
+          JOIN libros l ON l.id = p.libro_id
+          WHERE p.estado = 'activo' AND p.fecha_vencimiento < CURRENT_DATE
+            AND ${condicionLibroNoAdulto()}) AS prestamos_vencidos
     `);
     return resultado.rows[0];
   },
@@ -26,6 +41,7 @@ export const reporteRepository = {
       JOIN usuarios u ON u.id = p.usuario_id
       JOIN libros l ON l.id = p.libro_id
       WHERE p.estado = 'activo' AND p.fecha_vencimiento < CURRENT_DATE
+        AND ${condicionLibroNoAdulto()}
       ORDER BY p.fecha_vencimiento ASC
     `);
     return resultado.rows;
@@ -38,6 +54,7 @@ export const reporteRepository = {
       FROM prestamos p
       JOIN libros l ON l.id = p.libro_id
       JOIN autores a ON a.id = l.autor_id
+      WHERE ${condicionLibroNoAdulto()}
       GROUP BY l.id, l.titulo, a.nombre
       ORDER BY prestamos DESC, l.titulo ASC
       LIMIT $1
@@ -52,11 +69,15 @@ export const reporteRepository = {
       `
       SELECT COUNT(DISTINCT usuario_id)::int AS total
       FROM (
-        SELECT usuario_id FROM prestamos
-        WHERE fecha_prestamo >= now() - ($1 || ' days')::interval
+        SELECT p.usuario_id FROM prestamos p
+        JOIN libros l ON l.id = p.libro_id
+        WHERE p.fecha_prestamo >= now() - ($1 || ' days')::interval
+          AND ${condicionLibroNoAdulto()}
         UNION
-        SELECT usuario_id FROM reservas
-        WHERE fecha_reserva >= now() - ($1 || ' days')::interval
+        SELECT r.usuario_id FROM reservas r
+        JOIN libros l ON l.id = r.libro_id
+        WHERE r.fecha_reserva >= now() - ($1 || ' days')::interval
+          AND ${condicionLibroNoAdulto()}
       ) actividad
       `,
       [dias]

@@ -48,5 +48,6 @@ export const libroListarSchema = z.object({
     pagina: z.string().regex(/^\d+$/).optional().transform((v) => (v ? parseInt(v, 10) : 1)),
     limite: z.string().regex(/^\d+$/).optional().transform((v) => (v ? parseInt(v, 10) : 10)),
     orden: z.string().optional(),
+    excluirAdultos: z.enum(['true', 'false']).optional(),
   }),
 });

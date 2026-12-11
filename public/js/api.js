@@ -178,7 +178,8 @@ export const api = {
   libros: (filtros = {}, senal) =>
     peticion(consultaConParametros('/libros', filtros), { senal }),
 
-  categorias: () => peticion('/categorias'),
+  categorias: (filtros = {}) =>
+    peticion(consultaConParametros('/categorias', filtros)),
 
   autores: () => peticion('/autores'),
 

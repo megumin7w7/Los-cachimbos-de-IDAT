@@ -559,6 +559,9 @@ function mostrarVista(ruta) {
     }
     document.getElementById('titulo-admin')?.focus({ preventScroll: true });
   } else {
+    // Al volver al catálogo se recalcula el filtro según la sesión actual;
+    // así el administrador tampoco ve la categoría para adultos en «Ver sitio».
+    refrescarCatalogo();
     document.getElementById('titulo-catalogo')?.focus({ preventScroll: true });
   }
 }

@@ -1,7 +1,8 @@
 import { pool } from '../db/pool.js';
+import { CONDICION_CATEGORIA_ADULTA } from '../utils/categorias.js';
 
 export const libroRepository = {
-  async listar({ q, categoria, disponible, pagina, limite, orden }) {
+  async listar({ q, categoria, disponible, pagina, limite, orden, excluirAdultos }) {
     const params = [];
     let whereClauses = ['activo = true'];
     let paramIndex = 1;
@@ -16,6 +17,13 @@ export const libroRepository = {
     }
     if (disponible === 'true') {
       whereClauses.push('copias_disponibles > 0');
+    }
+    // El panel administrativo solicita este filtro para no mostrar la
+    // categoría para adultos. El catálogo público no lo envía.
+    if (excluirAdultos === 'true') {
+      whereClauses.push(
+        `l.categoria_id NOT IN (SELECT id FROM categorias WHERE ${CONDICION_CATEGORIA_ADULTA})`
+      );
     }
 
     const whereSQL = whereClauses.join(' AND ');

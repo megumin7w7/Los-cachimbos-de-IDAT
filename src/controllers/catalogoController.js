@@ -1,8 +1,11 @@
 import { catalogoRepository } from '../repositories/catalogoRepository.js';
+import { solicitaExcluirAdultos } from '../utils/categorias.js';
 
 export const catalogoController = {
-  async listarCategorias(_req, res) {
-    const categorias = await catalogoRepository.listarCategorias();
+  async listarCategorias(req, res) {
+    const categorias = await catalogoRepository.listarCategorias({
+      excluirAdultos: solicitaExcluirAdultos(req.query.excluirAdultos),
+    });
     res.json({ datos: categorias });
   },
 

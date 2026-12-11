@@ -10,6 +10,8 @@ import {
 
 const ESPERA_BUSQUEDA_MS = 300;
 const LIMITE_LIBROS = 10;
+// La consola administrativa no muestra la categoría para adultos ni sus libros.
+const FILTRO_SIN_ADULTOS = { excluirAdultos: 'true' };
 
 let inicializado = false;
 let cargando = false;
@@ -136,7 +138,7 @@ async function cargarCatalogos() {
   try {
     const [respuestaAutores, respuestaCategorias] = await Promise.all([
       api.autores(),
-      api.categorias(),
+      api.categorias(FILTRO_SIN_ADULTOS),
     ]);
 
     el.libroAutor.replaceChildren(
@@ -277,7 +279,13 @@ async function cargarLibros() {
 
   try {
     const respuesta = await api.libros(
-      { q, pagina, limite: LIMITE_LIBROS, orden: 'titulo' },
+      {
+        q,
+        pagina,
+        limite: LIMITE_LIBROS,
+        orden: 'titulo',
+        ...FILTRO_SIN_ADULTOS,
+      },
       controlador.signal
     );
     renderizarLibros(respuesta);
