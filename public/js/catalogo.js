@@ -77,6 +77,15 @@ async function cargarCategorias() {
   }
 }
 
+function obtenerUrlPortada(libro) {
+  const portadaGuardada = String(libro.portada_url || '').trim();
+  if (portadaGuardada) return portadaGuardada;
+
+  const titulo = String(libro.titulo || '').trim();
+  if (!titulo) return '';
+  return '/img/Portada/' + encodeURIComponent(titulo) + '.png';
+}
+
 function crearTarjeta(libro) {
   const articulo = crear('article', { clase: 'libro' });
 
@@ -90,6 +99,21 @@ function crearTarjeta(libro) {
       texto: (libro.titulo || '?').trim().charAt(0).toUpperCase(),
     })
   );
+
+  const urlPortada = obtenerUrlPortada(libro);
+  if (urlPortada) {
+    const imagen = crear('img', {
+      clase: 'libro__imagen',
+      atributos: {
+        src: urlPortada,
+        alt: '',
+        loading: 'lazy',
+        decoding: 'async',
+      },
+    });
+    imagen.addEventListener('error', () => imagen.remove());
+    portada.append(imagen);
+  }
 
   const cuerpo = crear('div', { clase: 'libro__cuerpo' });
 
