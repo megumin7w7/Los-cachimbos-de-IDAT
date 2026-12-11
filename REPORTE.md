@@ -224,3 +224,18 @@ Para las fichas que pudieron haberse insertado antes de esa corrección, `db/mig
 | Archivos locales | `.vercelignore` excluye del despliegue el RAR, ZIP, DOCX y la carpeta local de audio; el MP3 del sitio sí se publica | PASS |
 
 El rediseño y el despliegue quedan cerrados salvo el origen autorizado de Google. Una vez guardado en Google Cloud, el cambio puede tardar unos minutos en propagarse; después hay que recargar la pantalla de registro y confirmar que el error `GSI_LOGGER` desaparece.
+
+## Categoría para adultos oculta al administrador — 2026-12-11
+
+| Chequeo | Evidencia | Resultado |
+| --- | --- | --- |
+| Catálogo público | Invitado y usuario normal: `Hentai (18+)` presente en el filtro; al seleccionarla aparece su libro | PASS |
+| Consola admin | Sesión `admin@biblioteca.com`: la tabla muestra 30 libros, el formulario 8 categorías y ningún panel contiene `hentai` ni `18+` | PASS |
+| «Ver sitio» como admin | El catálogo abierto desde la sesión admin envía `excluirAdultos=true` y tampoco muestra la categoría ni sus libros | PASS |
+| Backend | `GET /api/categorias?excluirAdultos=true` y `GET /api/libros?excluirAdultos=true` filtran por nombre de categoría; sin el parámetro se conserva el catálogo completo | PASS |
+| Reportes | Resumen, vencidos, más prestados y usuarios con actividad omiten los libros y movimientos de la categoría adulta | PASS |
+| Pruebas | `npm test -- --runInBand` contra PostgreSQL local desechable en `127.0.0.1:55433`: 14 suites, 129 pruebas, 0 fallos, 24.024 s | PASS |
+| Navegador local | Invitado y usuario con 9 categorías; administrador con 8; peticiones admin con `excluirAdultos=true` y sin coincidencias en el texto visible | PASS |
+| Producción | `https://biblioteca-two-jade.vercel.app`: catálogo público con 42 libros y 9 categorías; admin con 30 libros, 8 categorías y `0` coincidencias; reporte con 30 libros activos y 90/91 copias | PASS |
+| Despliegue | Commit `53bd318` en `origin/vercel-deploy`; `npx vercel --prod --yes` publicó el alias de producción y el JS servido contiene `excluirAdultos` | PASS |
+| Archivos locales | No se modificaron ni borraron los archivos sin rastrear del usuario | PASS |
