@@ -1,0 +1,14 @@
+# Archivos locales que no forman parte del sitio publicado.
+public/audio/INFORME.docx
+public/audio/UltimateChickenHorse_Fix_Repair_Steam_Generic.rar
+public/audio/UltimateChickenHorse_Fix_Repair_Steam_Generic/
+public/audio/biblioteca_node_sqlite.zip
+
+# Artefactos y secretos locales.
+node_modules/
+coverage/
+docs/evidencias/
+.vercel/
+.env
+.env.*
+*.log
